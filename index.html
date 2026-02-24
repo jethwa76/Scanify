@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Scanify — Generate, scan & share QR codes instantly. Free PWA."/>
+  <title>Scanify — QR Code Generator & Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <!-- QR Code generation library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- jsQR for scanning (works in all browsers) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+</head>
+<body>
+
+<!-- CURSOR GLOW -->
+<div id="cursorGlow" class="cursor-glow" aria-hidden="true"></div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- CONFETTI -->
+<div id="confettiWrap" class="confetti-wrap" aria-hidden="true"></div>
+
+<!-- ══════════════════════ HEADER ══════════════════════ -->
+<header id="siteHeader" class="header">
+  <div class="header-inner">
+    <a href="#home" class="logo" aria-label="Scanify home">
+      <svg class="logo-svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect x="2" y="2" width="11" height="11" rx="2.5" fill="url(#lg1)"/>
+        <rect x="5" y="5" width="5" height="5" rx="1" fill="var(--bg)"/>
+        <rect x="19" y="2" width="11" height="11" rx="2.5" fill="url(#lg1)"/>
+        <rect x="22" y="5" width="5" height="5" rx="1" fill="var(--bg)"/>
+        <rect x="2" y="19" width="11" height="11" rx="2.5" fill="url(#lg1)"/>
+        <rect x="5" y="22" width="5" height="5" rx="1" fill="var(--bg)"/>
+        <rect x="19" y="19" width="5" height="5" rx="1" fill="url(#lg1)"/>
+        <rect x="26" y="19" width="5" height="5" rx="1" fill="url(#lg1)"/>
+        <rect x="19" y="26" width="5" height="5" rx="1" fill="url(#lg1)"/>
+        <rect x="26" y="26" width="5" height="5" rx="1" fill="url(#lg1)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#5EEAD4"/>
+            <stop offset="1" stop-color="#7C3AED"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="logo-text">Scanify</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <a href="#home" class="nav-a active">Home</a>
+      <a href="#generate" class="nav-a">Generate</a>
+      <a href="#scan" class="nav-a">Scan</a>
+      <a href="#history" class="nav-a">History</a>
+      <a href="#settings" class="nav-a">Settings</a>
+    </nav>
+
+    <div class="header-right">
+      <button id="themeBtn" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
+        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button id="installBtn" class="btn btn-ghost btn-sm" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Install
+      </button>
+      <button id="hamburger" class="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE DRAWER -->
+<div id="drawer" class="drawer">
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <span class="logo-text" style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Scanify</span>
+      <button id="drawerClose" class="icon-btn" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#home" class="drawer-link active">Home</a>
+      <a href="#generate" class="drawer-link">Generate</a>
+      <a href="#scan" class="drawer-link">Scan</a>
+      <a href="#history" class="drawer-link">History</a>
+      <a href="#settings" class="drawer-link">Settings</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ══════════════════════ HERO ══════════════════════ -->
+<section id="home" class="hero">
+  <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="blob blob1" aria-hidden="true"></div>
+  <div class="blob blob2" aria-hidden="true"></div>
+
+  <div class="hero-inner wrap">
+    <div class="hero-content">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Free · Open Source · PWA-ready
+      </div>
+      <h1 class="hero-h1">
+        Create, Scan &<br>
+        <span class="grad-text">Share QR Codes</span><br>
+        Lightning Fast
+      </h1>
+      <p class="hero-p">Generate fully customizable QR codes, scan via camera or image upload, save your history — all in one installable app that works offline.</p>
+      <div class="hero-btns">
+        <a href="#generate" class="btn btn-primary btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+          Create QR
+        </a>
+        <a href="#scan" class="btn btn-ghost btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="12" x2="23" y2="12"/><path d="M1 4a1 1 0 0 1 1-1h5M17 3h5a1 1 0 0 1 1 1v5M23 20a1 1 0 0 1-1 1h-5M7 21H2a1 1 0 0 1-1-1v-5"/></svg>
+          Scan Now
+        </a>
+      </div>
+      <div class="trust-row">
+        <span class="trust-item">✓ Works offline</span>
+        <span class="trust-item">✓ Installable PWA</span>
+        <span class="trust-item">✓ Private & secure</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="qr-card">
+        <div class="qr-card-bar">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span class="qr-card-label">Live Preview</span>
+          <span class="qr-live-badge"><span class="live-dot"></span>Live</span>
+        </div>
+        <div class="qr-card-body">
+          <div id="heroQR" class="hero-qr-container"></div>
+          <div class="scan-anim-overlay" aria-hidden="true">
+            <div class="scan-corners">
+              <span class="sc tl"></span><span class="sc tr"></span>
+              <span class="sc bl"></span><span class="sc br"></span>
+            </div>
+            <div class="scan-beam"></div>
+          </div>
+        </div>
+        <div class="qr-card-foot">
+          <input id="heroInput" class="hero-input" type="text" placeholder="Type anything to preview…" maxlength="200" aria-label="QR code content"/>
+          <button id="heroDownloadBtn" class="btn btn-primary btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Save
+          </button>
+        </div>
+      </div>
+      <div class="float-chip chip-l">⚡ Generated in 8ms</div>
+      <div class="float-chip chip-r">📊 250K+ scanned</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ FEATURES ══════════════════════ -->
+<section id="features" class="section section-alt">
+  <div class="wrap">
+    <p class="section-label">Core features</p>
+    <h2 class="section-h2">Everything QR, in one app</h2>
+    <p class="section-sub">Three powerful tools. Zero friction.</p>
+    <div class="cards-3">
+      <article class="feat-card reveal">
+        <div class="feat-icon feat-icon-teal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="7" y="7" width="4" height="4" rx="0.5"/><rect x="13" y="7" width="4" height="4" rx="0.5"/><rect x="7" y="13" width="4" height="4" rx="0.5"/><rect x="13" y="13" width="4" height="4" rx="0.5"/></svg>
+        </div>
+        <h3>Generate & Customize</h3>
+        <p>URL, text, email, phone, WiFi. Control colors, logo, size, error correction. Export PNG or SVG instantly.</p>
+        <div class="feat-tags"><span>URL</span><span>WiFi</span><span>vCard</span><span>SVG</span></div>
+        <a href="#generate" class="feat-link">Try Generator →</a>
+      </article>
+      <article class="feat-card reveal" style="--delay:.1s">
+        <div class="feat-icon feat-icon-cyan">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="12" x2="23" y2="12"/><path d="M1 4a1 1 0 0 1 1-1h5M17 3h5a1 1 0 0 1 1 1v5M23 20a1 1 0 0 1-1 1h-5M7 21H2a1 1 0 0 1-1-1v-5"/></svg>
+        </div>
+        <h3>Fast Camera Scan</h3>
+        <p>Scan from camera or upload an image. Instant decode with smart action cards — open links, copy, share.</p>
+        <div class="feat-tags"><span>Camera</span><span>Upload</span><span>Auto-action</span></div>
+        <a href="#scan" class="feat-link">Open Scanner →</a>
+      </article>
+      <article class="feat-card reveal" style="--delay:.2s">
+        <div class="feat-icon feat-icon-purple">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <h3>Save & Manage</h3>
+        <p>Auto-saves every code you generate or scan. Search, filter, star favorites, export. 100% local, never uploaded.</p>
+        <div class="feat-tags"><span>Search</span><span>Favorites</span><span>Private</span></div>
+        <a href="#history" class="feat-link">View History →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ GENERATOR ══════════════════════ -->
+<section id="generate" class="section">
+  <div class="wrap">
+    <p class="section-label">Generator</p>
+    <h2 class="section-h2">Create your QR code</h2>
+    <p class="section-sub">No account needed. Instant download.</p>
+
+    <div class="gen-shell">
+      <!-- Tabs -->
+      <div class="type-tabs" role="tablist" aria-label="QR type">
+        <button class="type-tab active" role="tab" aria-selected="true" data-type="url">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          URL
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="text">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+          Text
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="email">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="wifi">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+          WiFi
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="phone">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.41 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Phone
+        </button>
+      </div>
+
+      <div class="gen-body">
+        <div class="gen-form">
+          <!-- URL Panel -->
+          <div id="panel-url" class="panel active">
+            <div class="form-group">
+              <label class="form-label" for="gUrl">Website URL</label>
+              <div class="input-wrap">
+                <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <input id="gUrl" type="url" class="form-input" placeholder="https://example.com"/>
+              </div>
+            </div>
+          </div>
+          <!-- Text Panel -->
+          <div id="panel-text" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gText">Plain Text</label>
+              <textarea id="gText" class="form-input form-textarea" placeholder="Enter any text…" rows="4" maxlength="1000"></textarea>
+            </div>
+          </div>
+          <!-- Email Panel -->
+          <div id="panel-email" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gEmailTo">To</label>
+              <input id="gEmailTo" type="email" class="form-input" placeholder="email@example.com"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gEmailSub">Subject</label>
+              <input id="gEmailSub" type="text" class="form-input" placeholder="Subject line…"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gEmailBody">Message</label>
+              <textarea id="gEmailBody" class="form-input form-textarea" rows="3" placeholder="Your message…"></textarea>
+            </div>
+          </div>
+          <!-- WiFi Panel -->
+          <div id="panel-wifi" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gWifiSSID">Network Name (SSID)</label>
+              <input id="gWifiSSID" type="text" class="form-input" placeholder="MyNetwork"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gWifiPass">Password</label>
+              <div class="input-wrap">
+                <input id="gWifiPass" type="password" class="form-input" placeholder="Network password"/>
+                <button id="togglePass" class="input-eye" type="button" aria-label="Toggle password visibility">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gWifiEnc">Security</label>
+              <select id="gWifiEnc" class="form-input form-select">
+                <option value="WPA">WPA/WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="">None</option>
+              </select>
+            </div>
+          </div>
+          <!-- Phone Panel -->
+          <div id="panel-phone" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gPhone">Phone Number</label>
+              <div class="input-wrap">
+                <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.41 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <input id="gPhone" type="tel" class="form-input" placeholder="+1 555 000 0000"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Customization -->
+          <div class="custom-section">
+            <h4 class="custom-title">Customize</h4>
+            <div class="custom-row">
+              <div class="custom-col">
+                <label class="form-label" for="gFgColor">Foreground</label>
+                <div class="color-row">
+                  <input id="gFgColor" type="color" class="color-input" value="#000000"/>
+                  <span id="gFgLabel" class="color-label">#000000</span>
+                </div>
+              </div>
+              <div class="custom-col">
+                <label class="form-label" for="gBgColor">Background</label>
+                <div class="color-row">
+                  <input id="gBgColor" type="color" class="color-input" value="#FFFFFF"/>
+                  <span id="gBgLabel" class="color-label">#FFFFFF</span>
+                </div>
+              </div>
+              <div class="custom-col custom-col-wide">
+                <label class="form-label" for="gSize">Size: <span id="gSizeLabel">256</span>px</label>
+                <input id="gSize" type="range" class="form-range" min="128" max="512" value="256" step="16"/>
+              </div>
+              <div class="custom-col">
+                <label class="form-label" for="gErrorLevel">Error Correction</label>
+                <select id="gErrorLevel" class="form-input form-select">
+                  <option value="L">Low (7%)</option>
+                  <option value="M" selected>Medium (15%)</option>
+                  <option value="Q">Quartile (25%)</option>
+                  <option value="H">High (30%)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="gen-actions">
+            <button id="generateBtn" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+              Generate QR
+            </button>
+            <button id="dlPNG" class="btn btn-ghost" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              PNG
+            </button>
+            <button id="dlSVG" class="btn btn-ghost" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              SVG
+            </button>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="gen-preview">
+          <div class="preview-card">
+            <div id="genQR" class="gen-qr-area">
+              <div class="gen-placeholder">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity=".25"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/></svg>
+                <p>Fill in the form<br>to generate your QR</p>
+              </div>
+            </div>
+            <div id="genMeta" class="gen-meta" style="display:none">
+              <span id="genMetaType" class="meta-tag">URL</span>
+              <span id="genMetaSize" class="meta-info">256×256</span>
+              <span id="genMetaChars" class="meta-info">0 chars</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ SCANNER ══════════════════════ -->
+<section id="scan" class="section section-alt">
+  <div class="wrap">
+    <p class="section-label">Scanner</p>
+    <h2 class="section-h2">Scan a QR Code</h2>
+    <p class="section-sub">Camera or upload. Instant results. Fully private.</p>
+
+    <div class="scan-shell">
+      <div class="scan-left">
+        <!-- Idle State -->
+        <div id="scanIdle" class="scan-idle">
+          <div class="scan-icon-wrap">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="12" x2="23" y2="12"/><path d="M1 4a1 1 0 0 1 1-1h5M17 3h5a1 1 0 0 1 1 1v5M23 20a1 1 0 0 1-1 1h-5M7 21H2a1 1 0 0 1-1-1v-5"/></svg>
+          </div>
+          <h3>Ready to Scan</h3>
+          <p>Camera is only accessed when you press Start. Your video feed stays on-device — never uploaded.</p>
+          <div class="scan-idle-btns">
+            <button id="startScanBtn" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              Start Camera
+            </button>
+            <label class="btn btn-ghost" for="uploadQRInput">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload Image
+            </label>
+            <input id="uploadQRInput" type="file" accept="image/*" style="display:none" aria-label="Upload QR image"/>
+          </div>
+        </div>
+
+        <!-- Camera State -->
+        <div id="scanActive" class="scan-active" style="display:none">
+          <div class="cam-wrap">
+            <video id="camVideo" class="cam-video" autoplay muted playsinline></video>
+            <canvas id="camCanvas" style="display:none"></canvas>
+            <div class="cam-overlay" aria-hidden="true">
+              <div class="cam-corners">
+                <span class="cc tl"></span><span class="cc tr"></span>
+                <span class="cc bl"></span><span class="cc br"></span>
+              </div>
+              <div class="cam-beam"></div>
+            </div>
+          </div>
+          <button id="stopScanBtn" class="btn btn-ghost" style="margin-top:12px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            Stop Camera
+          </button>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="scanResult" class="scan-result" style="display:none">
+        <div class="result-head">
+          <div class="result-check">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+          </div>
+          <div>
+            <div class="result-label">QR Detected!</div>
+            <div id="resultTypeLabel" class="result-type">URL</div>
+          </div>
+        </div>
+        <div class="result-content">
+          <p id="resultText" class="result-text"></p>
+        </div>
+        <div class="result-actions">
+          <button id="resOpen" class="btn btn-primary btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open
+          </button>
+          <button id="resCopy" class="btn btn-ghost btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+          <button id="resShare" class="btn btn-ghost btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+          <button id="resSave" class="btn btn-ghost btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save
+          </button>
+          <button id="resScanAgain" class="btn btn-ghost btn-sm">
+            ↩ Scan Again
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="privacy-note">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><strong>Privacy:</strong> Camera is only requested when you tap Start Camera. Your video is processed entirely on-device using jsQR — nothing is sent to any server.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ HISTORY ══════════════════════ -->
+<section id="history" class="section">
+  <div class="wrap">
+    <p class="section-label">Your library</p>
+    <h2 class="section-h2">QR History</h2>
+    <p class="section-sub">Local, searchable, exportable. Yours forever.</p>
+
+    <div class="hist-toolbar">
+      <div class="hist-search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="histSearch" type="search" class="hist-search" placeholder="Search QR codes…" aria-label="Search history"/>
+      </div>
+      <div class="filter-chips" role="group" aria-label="Filter">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="generated">Generated</button>
+        <button class="chip" data-filter="scanned">Scanned</button>
+        <button class="chip" data-filter="starred">★ Starred</button>
+      </div>
+      <div class="view-toggle">
+        <button id="viewListBtn" class="view-btn active" aria-label="List view" aria-pressed="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/></svg>
+        </button>
+        <button id="viewGridBtn" class="view-btn" aria-label="Grid view" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="histList" class="hist-list" role="list"></div>
+
+    <div id="histEmpty" class="hist-empty" style="display:none">
+      <div class="empty-art" aria-hidden="true">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <rect x="8" y="8" width="28" height="28" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
+          <rect x="14" y="14" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
+          <rect x="44" y="8" width="28" height="28" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
+          <rect x="50" y="14" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
+          <rect x="8" y="44" width="28" height="28" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
+          <rect x="14" y="50" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
+          <circle cx="58" cy="58" r="14" fill="url(#eg)" opacity=".15"/>
+          <path d="M52 58l4 4 8-8" stroke="url(#eg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs><linearGradient id="eg" x1="44" y1="44" x2="72" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#5EEAD4"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+        </svg>
+      </div>
+      <h3>No QR codes yet</h3>
+      <p>Generate or scan a QR code and it'll appear here. Everything stays on your device — private and instant.</p>
+      <a href="#generate" class="btn btn-primary">Create your first QR</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ SETTINGS ══════════════════════ -->
+<section id="settings" class="section section-alt">
+  <div class="wrap">
+    <p class="section-label">Preferences</p>
+    <h2 class="section-h2">Settings</h2>
+    <p class="section-sub">Your app, your rules.</p>
+    <div class="settings-grid">
+
+      <div class="settings-card">
+        <h3 class="settings-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          Appearance
+        </h3>
+        <div class="setting-row">
+          <div><span class="setting-name">Dark Mode</span><span class="setting-desc">Switch interface theme</span></div>
+          <button id="settingsThemeToggle" class="toggle" role="switch" aria-checked="true" aria-label="Dark mode toggle"><span class="toggle-knob"></span></button>
+        </div>
+        <div class="setting-row">
+          <div><span class="setting-name">Reduce Motion</span><span class="setting-desc">Minimize animations</span></div>
+          <button id="reduceMotionToggle" class="toggle" role="switch" aria-checked="false" aria-label="Reduce motion"><span class="toggle-knob"></span></button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3 class="settings-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Install App
+        </h3>
+        <p class="settings-text">Install Scanify as a native app for offline access, faster startup and system integration.</p>
+        <ol class="install-steps">
+          <li>Tap the browser menu (···)</li>
+          <li>Select "Add to Home Screen" or "Install App"</li>
+          <li>Confirm — done!</li>
+        </ol>
+        <button id="settingsInstallBtn" class="btn btn-primary btn-sm" style="margin-top:12px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install Now
+        </button>
+      </div>
+
+      <div class="settings-card">
+        <h3 class="settings-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Privacy
+        </h3>
+        <div class="setting-row">
+          <div><span class="setting-name">Save History</span><span class="setting-desc">Store QR codes locally on device</span></div>
+          <button id="saveHistoryToggle" class="toggle active" role="switch" aria-checked="true" aria-label="Save history"><span class="toggle-knob"></span></button>
+        </div>
+        <div class="setting-row setting-row-danger">
+          <div><span class="setting-name" style="color:var(--danger)">Clear History</span><span class="setting-desc">Delete all saved codes permanently</span></div>
+          <button id="clearHistoryBtn" class="btn btn-danger btn-sm">Clear</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3 class="settings-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          About Scanify
+        </h3>
+        <div class="about-row"><span>Version</span><span class="mono">1.0.0</span></div>
+        <div class="about-row"><span>License</span><span>MIT Open Source</span></div>
+        <div class="about-row"><span>Storage</span><span id="storageDisplay" class="mono">0 KB</span></div>
+        <div class="about-links">
+          <a href="#" class="about-link">Docs</a>
+          <a href="#" class="about-link">GitHub</a>
+          <a href="#" class="about-link">Privacy</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ FOOTER ══════════════════════ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="#home" class="logo">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="2" width="11" height="11" rx="2.5" fill="url(#fg1)"/>
+            <rect x="5" y="5" width="5" height="5" rx="1" fill="var(--bg)"/>
+            <rect x="19" y="2" width="11" height="11" rx="2.5" fill="url(#fg1)"/>
+            <rect x="22" y="5" width="5" height="5" rx="1" fill="var(--bg)"/>
+            <rect x="2" y="19" width="11" height="11" rx="2.5" fill="url(#fg1)"/>
+            <rect x="5" y="22" width="5" height="5" rx="1" fill="var(--bg)"/>
+            <rect x="19" y="19" width="5" height="5" rx="1" fill="url(#fg1)"/>
+            <rect x="26" y="19" width="5" height="5" rx="1" fill="url(#fg1)"/>
+            <rect x="19" y="26" width="5" height="5" rx="1" fill="url(#fg1)"/>
+            <rect x="26" y="26" width="5" height="5" rx="1" fill="url(#fg1)"/>
+            <defs><linearGradient id="fg1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#5EEAD4"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+          </svg>
+          <span class="logo-text">Scanify</span>
+        </a>
+        <p class="footer-tagline">The modern QR code platform.<br>Fast · Private · Installable.</p>
+        <p class="mono" style="font-size:11px;color:var(--muted);margin-top:8px">v1.0.0 · MIT · PWA-ready</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div class="footer-col">
+          <span class="footer-col-title">Product</span>
+          <a href="#generate">Generate</a>
+          <a href="#scan">Scanner</a>
+          <a href="#history">History</a>
+          <a href="#settings">Settings</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">Resources</span>
+          <a href="#">Docs</a>
+          <a href="#">GitHub</a>
+          <a href="#">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-col-title">Legal</span>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Contact</a>
+        </div>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Scanify. No trackers. No ads. No BS.</p>
+      <div class="footer-badges">
+        <span>PWA</span><span>Offline-first</span><span>MIT</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
