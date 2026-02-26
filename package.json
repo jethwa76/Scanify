@@ -1,0 +1,13 @@
+{
+  "name": "scanify-logo-qr-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "jest",
+    "test:playwright": "playwright test"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0",
+    "playwright": "^1.40.0"
+  }
+}

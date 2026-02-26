@@ -79,7 +79,7 @@
   <div id="drawerOverlay" class="drawer-overlay"></div>
   <div class="drawer-panel">
     <div class="drawer-head">
-      <span class="logo-text" style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Scanify</span>
+      <span class="logo-text" style="background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Scanify</span>
       <button id="drawerClose" class="icon-btn" aria-label="Close menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -226,8 +226,32 @@
           WiFi
         </button>
         <button class="type-tab" role="tab" aria-selected="false" data-type="phone">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.41 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.41 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 1.27-6 6l1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           Phone
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="vcard">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h.01"/></svg>
+          vCard
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="event">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Event
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="payment">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Payment
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="social">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          Social
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="location">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Location
+        </button>
+        <button class="type-tab" role="tab" aria-selected="false" data-type="sms">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          SMS
         </button>
       </div>
 
@@ -300,6 +324,161 @@
             </div>
           </div>
 
+          <!-- vCard Panel -->
+          <div id="panel-vcard" class="panel">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="gVCardFirst">First Name</label>
+                <input id="gVCardFirst" type="text" class="form-input" placeholder="John"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gVCardLast">Last Name</label>
+                <input id="gVCardLast" type="text" class="form-input" placeholder="Doe"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gVCardOrg">Organization / Company</label>
+              <input id="gVCardOrg" type="text" class="form-input" placeholder="Acme Inc."/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gVCardTitle">Job Title</label>
+              <input id="gVCardTitle" type="text" class="form-input" placeholder="CEO"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gVCardPhone">Phone</label>
+              <input id="gVCardPhone" type="tel" class="form-input" placeholder="+1 555 000 0000"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gVCardEmail">Email</label>
+              <input id="gVCardEmail" type="email" class="form-input" placeholder="john@example.com"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gVCardWebsite">Website</label>
+              <input id="gVCardWebsite" type="url" class="form-input" placeholder="https://example.com"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gVCardAddress">Address</label>
+              <input id="gVCardAddress" type="text" class="form-input" placeholder="123 Main St, City"/>
+            </div>
+          </div>
+
+          <!-- Event Panel -->
+          <div id="panel-event" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gEventTitle">Event Title</label>
+              <input id="gEventTitle" type="text" class="form-input" placeholder="Team Meeting"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gEventLocation">Location</label>
+              <input id="gEventLocation" type="text" class="form-input" placeholder="Conference Room A"/>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="gEventStart">Start Date & Time</label>
+                <input id="gEventStart" type="datetime-local" class="form-input"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gEventEnd">End Date & Time</label>
+                <input id="gEventEnd" type="datetime-local" class="form-input"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gEventDesc">Description</label>
+              <textarea id="gEventDesc" class="form-input form-textarea" rows="3" placeholder="Event details..."></textarea>
+            </div>
+          </div>
+
+          <!-- Payment Panel -->
+          <div id="panel-payment" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gPayType">Payment Type</label>
+              <select id="gPayType" class="form-input form-select">
+                <option value="upi">UPI</option>
+                <option value="paypal">PayPal</option>
+                <option value="bitcoin">Bitcoin</option>
+              </select>
+            </div>
+            <div id="payUPI" class="pay-fields">
+              <div class="form-group">
+                <label class="form-label" for="gPayUPI">UPI ID</label>
+                <input id="gPayUPI" type="text" class="form-input" placeholder="name@upi"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gPayAmount">Amount (Optional)</label>
+                <input id="gPayAmount" type="number" class="form-input" placeholder="100"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gPayNote">Note (Optional)</label>
+                <input id="gPayNote" type="text" class="form-input" placeholder="Payment note"/>
+              </div>
+            </div>
+            <div id="payPayPal" class="pay-fields" style="display:none">
+              <div class="form-group">
+                <label class="form-label" for="gPayPalEmail">PayPal Email</label>
+                <input id="gPayPalEmail" type="email" class="form-input" placeholder="paypal@example.com"/>
+              </div>
+            </div>
+            <div id="payBitcoin" class="pay-fields" style="display:none">
+              <div class="form-group">
+                <label class="form-label" for="gBitcoinAddr">Bitcoin Address</label>
+                <input id="gBitcoinAddr" type="text" class="form-input" placeholder="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gBitcoinAmount">Amount BTC (Optional)</label>
+                <input id="gBitcoinAmount" type="number" step="0.00000001" class="form-input" placeholder="0.01"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Social Panel -->
+          <div id="panel-social" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gSocialType">Platform</label>
+              <select id="gSocialType" class="form-input form-select">
+                <option value="instagram">Instagram</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="twitter">Twitter / X</option>
+                <option value="facebook">Facebook</option>
+                <option value="youtube">YouTube</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="tiktok">TikTok</option>
+                <option value="snapchat">Snapchat</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gSocialUrl">Profile URL</label>
+              <input id="gSocialUrl" type="url" class="form-input" placeholder="https://instagram.com/username"/>
+            </div>
+          </div>
+
+          <!-- Location Panel -->
+          <div id="panel-location" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gLocLat">Latitude</label>
+              <input id="gLocLat" type="number" step="any" class="form-input" placeholder="40.7128"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gLocLng">Longitude</label>
+              <input id="gLocLng" type="number" step="any" class="form-input" placeholder="-74.0060"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gLocPlace">Place Name (Optional)</label>
+              <input id="gLocPlace" type="text" class="form-input" placeholder="Times Square, New York"/>
+            </div>
+          </div>
+
+          <!-- SMS Panel -->
+          <div id="panel-sms" class="panel">
+            <div class="form-group">
+              <label class="form-label" for="gSmsPhone">Phone Number</label>
+              <input id="gSmsPhone" type="tel" class="form-input" placeholder="+1 555 000 0000"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gSmsBody">Message</label>
+              <textarea id="gSmsBody" class="form-input form-textarea" rows="3" placeholder="Your message..."></textarea>
+            </div>
+          </div>
+
           <!-- Customization -->
           <div class="custom-section">
             <h4 class="custom-title">Customize</h4>
@@ -330,6 +509,23 @@
                   <option value="Q">Quartile (25%)</option>
                   <option value="H">High (30%)</option>
                 </select>
+              </div>
+            </div>
+            <div class="custom-row">
+              <div class="custom-col custom-col-wide">
+                <label class="form-label">Logo (Center Image)</label>
+                <div class="logo-upload-row">
+                  <label for="gLogoInput" class="logo-upload-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    <span id="gLogoName">Choose Logo</span>
+                  </label>
+                  <input id="gLogoInput" type="file" accept="image/*" style="display:none"/>
+                  <button id="gLogoRemove" class="btn btn-ghost btn-sm" style="display:none">Remove</button>
+                </div>
+              </div>
+              <div class="custom-col">
+                <label class="form-label" for="gLogoSize">Logo Size: <span id="gLogoSizeLabel">20</span>%</label>
+                <input id="gLogoSize" type="range" class="form-range" min="10" max="30" value="20" step="2"/>
               </div>
             </div>
           </div>
@@ -406,13 +602,13 @@
           <div class="cam-wrap">
             <video id="camVideo" class="cam-video" autoplay muted playsinline></video>
             <canvas id="camCanvas" style="display:none"></canvas>
-            <div class="cam-overlay" aria-hidden="true">
-              <div class="cam-corners">
-                <span class="cc tl"></span><span class="cc tr"></span>
-                <span class="cc bl"></span><span class="cc br"></span>
-              </div>
-              <div class="cam-beam"></div>
+          <div class="cam-overlay" aria-hidden="true">
+            <div class="scan-grid"></div>
+            <div class="cam-corners">
+              <span class="cc tl"></span><span class="cc tr"></span>
+              <span class="cc bl"></span><span class="cc br"></span>
             </div>
+            <div class="cam-beam"></div>
           </div>
           <button id="stopScanBtn" class="btn btn-ghost" style="margin-top:12px">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>

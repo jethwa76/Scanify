@@ -22,11 +22,9 @@
       current = t;
       root.setAttribute('data-theme', t);
       localStorage.setItem('scfy-theme', t);
-      // update icon visibility
       var sun = $('#iconSun'), moon = $('#iconMoon');
       if (sun) sun.style.display = t === 'dark' ? 'none' : 'block';
       if (moon) moon.style.display = t === 'dark' ? 'block' : 'none';
-      // settings toggle
       var stToggle = $('#settingsThemeToggle');
       if (stToggle) stToggle.setAttribute('aria-checked', t === 'dark' ? 'true' : 'false');
     }
@@ -189,7 +187,7 @@
   })();
 
   /* ─── QR GENERATION UTIL ───────────────── */
-  function makeQR(container, text, opts) {
+  function makeQR(container, text, opts, logoData, logoSize) {
     if (!container || !text || !text.trim()) return false;
     container.innerHTML = '';
     opts = opts || {};
@@ -207,7 +205,10 @@
     var levelMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
 
     try {
-      new QRCode(container, {
+      var qrContainer = document.createElement('div');
+      container.appendChild(qrContainer);
+      
+      new QRCode(qrContainer, {
         text: text,
         width: w,
         height: h,
@@ -215,11 +216,124 @@
         colorLight: bg,
         correctLevel: levelMap[lvl] || QRCode.CorrectLevel.M
       });
+      
+      if (logoData) {
+        // Robustly wait for the QR element (canvas or img) to appear, then draw logo.
+        (function waitAndPlace(attemptsLeft) {
+          attemptsLeft = typeof attemptsLeft === 'number' ? attemptsLeft : 12; // ~1.2s max
+          var canvas = container.querySelector('canvas');
+          var img = container.querySelector('img');
+
+          if (canvas) {
+            // Remove any duplicate img elements to prevent double QR display
+            if (img) { img.remove(); }
+            try {
+              var ctx = canvas.getContext('2d');
+              // Pass container so we can replace canvas after logo is drawn
+              drawLogoOnCanvas(ctx, container, canvas, w, h, bg, logoData, logoSize);
+            } catch (e) { console.warn('Error drawing logo on canvas', e); }
+            return;
+          }
+
+          if (img) {
+            // If QR rendered as <img>, convert to canvas to composite logo
+            var conv = function() {
+              try {
+                var canvas2 = document.createElement('canvas');
+                canvas2.width = w; canvas2.height = h;
+                var ctx2 = canvas2.getContext('2d');
+                ctx2.drawImage(img, 0, 0, w, h);
+                // Remove original img to prevent duplicate QR display
+                img.remove();
+                container.appendChild(canvas2);
+                // Now draw logo on the new canvas
+                drawLogoOnCanvas(ctx2, container, canvas2, w, h, bg, logoData, logoSize);
+              } catch (e) { console.warn('Failed converting QR <img> to canvas', e); }
+            };
+
+            if (img.complete && img.naturalWidth > 0) {
+              conv();
+            } else {
+              img.onload = conv;
+              img.onerror = function() { console.warn('Failed to load QR image for conversion'); };
+            }
+            return;
+          }
+
+          if (attemptsLeft > 0) {
+            setTimeout(function() { waitAndPlace(attemptsLeft - 1); }, 100);
+          } else {
+            console.warn('Timed out waiting for QR element to render');
+          }
+        })();
+      }
+      
       return true;
     } catch (e) {
       console.error('QR error:', e);
       return false;
     }
+  }
+  
+  function drawLogoOnCanvas(ctx, container, canvas, w, h, bg, logoData, logoSize) {
+    if (!logoData || !ctx) return;
+
+    // Ensure sensible numeric logoSize (percentage of QR). Default to 20%.
+    var pct = parseFloat(logoSize);
+    if (!isFinite(pct) || pct <= 0) pct = 20;
+    pct = Math.max(6, Math.min(40, pct));
+
+    var logoImg = new Image();
+    // Allow drawing cross-origin images when CORS permits (for remote URLs)
+    try { logoImg.crossOrigin = 'anonymous'; } catch (e) {}
+
+    logoImg.onload = function() {
+        // Calculate logo size based on percentage of QR size
+        var logoW = w * (pct / 100);
+        // Maintain aspect ratio
+        var logoH = (logoImg.height / logoImg.width) * logoW;
+
+        // Center the logo horizontally and vertically using exact pixel values
+        var x = Math.floor((w - logoW) / 2);
+        var y = Math.floor((h - logoH) / 2);
+
+        // Draw a white background box behind the logo for better visibility
+        ctx.fillStyle = bg || '#FFFFFF';
+        ctx.fillRect(x, y, logoW, logoH);
+
+        // Draw the logo
+        try {
+          ctx.drawImage(logoImg, x, y, logoW, logoH);
+          
+          // Force a re-render by replacing the canvas element
+          // This ensures the browser displays the updated canvas with logo
+          if (canvas && container) {
+            var newCanvas = document.createElement('canvas');
+            newCanvas.width = canvas.width;
+            newCanvas.height = canvas.height;
+            var newCtx = newCanvas.getContext('2d');
+            newCtx.drawImage(canvas, 0, 0);
+            
+            // Replace old canvas with new one to trigger display update
+            canvas.parentNode.replaceChild(newCanvas, canvas);
+            
+            // Add a small animation to show the QR is ready
+            container.style.opacity = '0.99';
+            setTimeout(function() {
+              container.style.opacity = '';
+            }, 50);
+          }
+        } catch (e) {
+          console.warn('Failed to draw logo on canvas', e);
+        }
+    };
+
+    // Handle logo loading errors
+    logoImg.onerror = function() {
+      console.warn('Failed to load logo image');
+    };
+
+    logoImg.src = logoData;
   }
 
   /* ─── HERO QR PREVIEW ──────────────────── */
@@ -261,7 +375,6 @@
       }, 3000);
     }
 
-    // Wait for QRCode to be available
     var initTimer = setInterval(function () {
       if (typeof QRCode !== 'undefined') {
         clearInterval(initTimer);
@@ -303,7 +416,6 @@
 
     var currentType = 'url';
 
-    // ── Tabs
     var tabs = $$('.type-tab');
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
@@ -316,7 +428,6 @@
       });
     });
 
-    // ── Customization
     var fgIn = $('#gFgColor'), bgIn = $('#gBgColor'), fgLbl = $('#gFgLabel'), bgLbl = $('#gBgLabel');
     var sizeIn = $('#gSize'), sizeLbl = $('#gSizeLabel');
     var errIn = $('#gErrorLevel');
@@ -324,8 +435,11 @@
     if (fgIn) fgIn.addEventListener('input', function () { if (fgLbl) fgLbl.textContent = fgIn.value.toUpperCase(); });
     if (bgIn) bgIn.addEventListener('input', function () { if (bgLbl) bgLbl.textContent = bgIn.value.toUpperCase(); });
     if (sizeIn) sizeIn.addEventListener('input', function () { if (sizeLbl) sizeLbl.textContent = sizeIn.value; });
+    
+    var logoSizeIn = $('#gLogoSize');
+    var logoSizeLbl = $('#gLogoSizeLabel');
+    if (logoSizeIn) logoSizeIn.addEventListener('input', function () { if (logoSizeLbl) logoSizeLbl.textContent = logoSizeIn.value; });
 
-    // Password toggle
     var togglePassBtn = $('#togglePass'), wifiPassIn = $('#gWifiPass');
     if (togglePassBtn && wifiPassIn) {
       togglePassBtn.addEventListener('click', function () {
@@ -333,7 +447,41 @@
       });
     }
 
-    // ── Get content
+    var payTypeSelect = $('#gPayType');
+    if (payTypeSelect) {
+      payTypeSelect.addEventListener('change', function () {
+        var payType = payTypeSelect.value;
+        var payUPI = $('#payUPI'), payPayPal = $('#payPayPal'), payBitcoin = $('#payBitcoin');
+        if (payUPI) payUPI.style.display = payType === 'upi' ? 'flex' : 'none';
+        if (payPayPal) payPayPal.style.display = payType === 'paypal' ? 'flex' : 'none';
+        if (payBitcoin) payBitcoin.style.display = payType === 'bitcoin' ? 'flex' : 'none';
+      });
+    }
+
+    var logoInput = $('#gLogoInput'), logoName = $('#gLogoName'), logoRemove = $('#gLogoRemove');
+    var uploadedLogo = null;
+    if (logoInput) {
+      logoInput.addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          uploadedLogo = evt.target.result;
+          if (logoName) logoName.textContent = file.name.slice(0, 20);
+          if (logoRemove) logoRemove.style.display = 'inline-flex';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    if (logoRemove) {
+      logoRemove.addEventListener('click', function () {
+        uploadedLogo = null;
+        if (logoInput) logoInput.value = '';
+        if (logoName) logoName.textContent = 'Choose Logo';
+        logoRemove.style.display = 'none';
+      });
+    }
+
     function getContent() {
       switch (currentType) {
         case 'url': {
@@ -362,11 +510,103 @@
           var ph = (($('#gPhone') || {}).value || '').trim();
           return ph ? 'tel:' + ph : '';
         }
+        case 'vcard': {
+          var first = (($('#gVCardFirst') || {}).value || '').trim();
+          var last = (($('#gVCardLast') || {}).value || '').trim();
+          var org = (($('#gVCardOrg') || {}).value || '').trim();
+          var title = (($('#gVCardTitle') || {}).value || '').trim();
+          var phone = (($('#gVCardPhone') || {}).value || '').trim();
+          var email = (($('#gVCardEmail') || {}).value || '').trim();
+          var website = (($('#gVCardWebsite') || {}).value || '').trim();
+          var address = (($('#gVCardAddress') || {}).value || '').trim();
+          if (!first && !last && !email) return '';
+          var vcard = 'BEGIN:VCARD\nVERSION:3.0';
+          if (first || last) vcard += '\nN:' + last + ';' + first + ';;;';
+          if (first || last) vcard += '\nFN:' + first + ' ' + last;
+          if (org) vcard += '\nORG:' + org;
+          if (title) vcard += '\nTITLE:' + title;
+          if (phone) vcard += '\nTEL;TYPE=CELL:' + phone;
+          if (email) vcard += '\nEMAIL:' + email;
+          if (website) vcard += '\nURL:' + website;
+          if (address) vcard += '\nADR:;;' + address + ';;;;';
+          vcard += '\nEND:VCARD';
+          return vcard;
+        }
+        case 'event': {
+          var evtTitle = (($('#gEventTitle') || {}).value || '').trim();
+          var evtLoc = (($('#gEventLocation') || {}).value || '').trim();
+          var evtStart = (($('#gEventStart') || {}).value || '').replace(/-|:|T/g, '');
+          var evtEnd = (($('#gEventEnd') || {}).value || '').replace(/-|:|T/g, '');
+          var evtDesc = (($('#gEventDesc') || {}).value || '').trim();
+          if (!evtTitle) return '';
+          var ical = 'BEGIN:VEVENT\nSUMMARY:' + evtTitle;
+          if (evtLoc) ical += '\nLOCATION:' + evtLoc;
+          if (evtStart) ical += '\nDTSTART:' + evtStart + '00';
+          if (evtEnd) ical += '\nDTEND:' + evtEnd + '00';
+          if (evtDesc) ical += '\nDESCRIPTION:' + evtDesc;
+          ical += '\nEND:VEVENT';
+          return ical;
+        }
+        case 'payment': {
+          var payType = (($('#gPayType') || {}).value || 'upi');
+          if (payType === 'upi') {
+            var upiId = (($('#gPayUPI') || {}).value || '').trim();
+            var payAmt = (($('#gPayAmount') || {}).value || '').trim();
+            var payNote = (($('#gPayNote') || {}).value || '').trim();
+            if (!upiId) return '';
+            var upi = 'upi://pay?pa=' + encodeURIComponent(upiId);
+            if (payAmt) upi += '&am=' + encodeURIComponent(payAmt);
+            if (payNote) upi += '&tn=' + encodeURIComponent(payNote);
+            return upi;
+          } else if (payType === 'paypal') {
+            var ppEmail = (($('#gPayPalEmail') || {}).value || '').trim();
+            return ppEmail ? 'https://paypal.me/' + ppEmail.replace('@', '') : '';
+          } else if (payType === 'bitcoin') {
+            var btAddr = (($('#gBitcoinAddr') || {}).value || '').trim();
+            var btAmt = (($('#gBitcoinAmount') || {}).value || '').trim();
+            if (!btAddr) return '';
+            var btc = 'bitcoin:' + btAddr;
+            if (btAmt) btc += '?amount=' + btAmt;
+            return btc;
+          }
+          return '';
+        }
+        case 'social': {
+          var socType = (($('#gSocialType') || {}).value || 'instagram');
+          var socUrl = (($('#gSocialUrl') || {}).value || '').trim();
+          if (!socUrl) return '';
+          if (!/^https?:\/\//i.test(socUrl)) socUrl = 'https://' + socUrl;
+          if (socType === 'instagram' && !socUrl.includes('instagram.com')) {
+            socUrl = 'https://instagram.com/' + socUrl.replace(/^@/, '');
+          } else if (socType === 'twitter' && !socUrl.includes('twitter.com') && !socUrl.includes('x.com')) {
+            socUrl = 'https://twitter.com/' + socUrl.replace(/^@/, '');
+          } else if (socType === 'whatsapp' && !socUrl.includes('wa.me')) {
+            var waNum = socUrl.replace(/\D/g, '');
+            socUrl = 'https://wa.me/' + waNum;
+          }
+          return socUrl;
+        }
+        case 'location': {
+          var lat = (($('#gLocLat') || {}).value || '').trim();
+          var lng = (($('#gLocLng') || {}).value || '').trim();
+          var place = (($('#gLocPlace') || {}).value || '').trim();
+          if (!lat || !lng) return '';
+          var geo = 'geo:' + lat + ',' + lng;
+          if (place) geo += '?q=' + encodeURIComponent(lat + ',' + lng + '(' + place + ')');
+          return geo;
+        }
+        case 'sms': {
+          var smsPhone = (($('#gSmsPhone') || {}).value || '').trim();
+          var smsBody = (($('#gSmsBody') || {}).value || '').trim();
+          if (!smsPhone) return '';
+          var sms = 'smsto:' + smsPhone;
+          if (smsBody) sms += ':' + smsBody;
+          return sms;
+        }
         default: return '';
       }
     }
 
-    // ── Generate
     var generateBtn = $('#generateBtn'), dlPNG = $('#dlPNG'), dlSVG = $('#dlSVG');
 
     function generate() {
@@ -377,11 +617,13 @@
       var bg = (bgIn || { value: '#FFFFFF' }).value;
       var lvl = (errIn || { value: 'M' }).value;
 
-      // Clear placeholder
       genQREl.innerHTML = '';
       genQREl.classList.remove('has-qr');
 
-      var ok = makeQR(genQREl, text, { width: Math.min(size, 250), height: Math.min(size, 250), fg: fg, bg: bg, level: lvl });
+      var logoSizeVal = 20;
+      var logoSizeInput = $('#gLogoSize');
+      if (logoSizeInput) logoSizeVal = parseInt(logoSizeInput.value);
+      var ok = makeQR(genQREl, text, { width: Math.min(size, 250), height: Math.min(size, 250), fg: fg, bg: bg, level: lvl }, uploadedLogo, logoSizeVal || 20);
 
       if (ok) {
         requestAnimationFrame(function () { genQREl.classList.add('has-qr'); });
@@ -404,7 +646,6 @@
 
     if (generateBtn) generateBtn.addEventListener('click', generate);
 
-    // ── Downloads
     if (dlPNG) {
       dlPNG.addEventListener('click', function () {
         var canvas = genQREl.querySelector('canvas');
@@ -458,6 +699,11 @@
       if (/^tel:/i.test(text)) return 'Phone';
       if (/^WIFI:/i.test(text)) return 'WiFi';
       if (/^smsto:/i.test(text)) return 'SMS';
+      if (/^BEGIN:VCARD/i.test(text)) return 'vCard';
+      if (/^BEGIN:VEVENT/i.test(text)) return 'Event';
+      if (/^upi:\/\//i.test(text)) return 'UPI';
+      if (/^bitcoin:/i.test(text)) return 'Bitcoin';
+      if (/^geo:/i.test(text)) return 'Location';
       return 'Text';
     }
 
@@ -555,12 +801,10 @@
         };
         img.onerror = function () { Toast.show('Could not read image file.', 'error'); };
         img.src = url;
-        // Reset input so same file can be selected again
         uploadInput.value = '';
       });
     }
 
-    // Result actions
     var resOpen = $('#resOpen'), resCopy = $('#resCopy'), resShare = $('#resShare'), resSave = $('#resSave'), resScanAgain = $('#resScanAgain');
 
     if (resOpen) {
@@ -686,7 +930,7 @@
       return new Date(ts).toLocaleDateString();
     }
 
-    var typeColors = { url: '#5EEAD4', text: '#94A3B8', email: '#06B6D4', phone: '#7C3AED', wifi: '#F59E0B', sms: '#10B981' };
+    var typeColors = { url: '#5EEAD4', text: '#94A3B8', email: '#06B6D4', phone: '#7C3AED', wifi: '#F59E0B', sms: '#10B981', vcard: '#EC4899', event: '#8B5CF6', payment: '#F59E0B', social: '#06B6D4', location: '#10B981' };
 
     function render() {
       if (!listEl) return;
@@ -745,7 +989,6 @@
         listEl.appendChild(el);
       });
 
-      // Event delegation
       listEl.onclick = function (e) {
         var btn = e.target.closest('[data-action]');
         if (!btn) return;
@@ -765,7 +1008,7 @@
     }
 
     function escapeHTML(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return str.replace(/&/g, '&amp;').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
     }
 
     function updateStorage() {
@@ -777,7 +1020,6 @@
       } catch (e) { el.textContent = '—'; }
     }
 
-    // Controls
     var searchEl = $('#histSearch');
     if (searchEl) {
       searchEl.addEventListener('input', debounce(function (e) {
@@ -879,7 +1121,6 @@
 
   /* ─── NAV ACTIVE / SMOOTH SCROLL ───────── */
   (function () {
-    // Smooth scroll for hash links
     $$('a[href^="#"]').forEach(function (link) {
       link.addEventListener('click', function (e) {
         var href = link.getAttribute('href');
@@ -896,7 +1137,6 @@
       $$('.nav-a[href="' + href + '"], .drawer-link[href="' + href + '"]').forEach(function (a) { a.classList.add('active'); });
     }
 
-    // Intersection observer for nav highlighting
     var sections = $$('section[id]');
     var navMap = { home: '#home', features: '#features', generate: '#generate', scan: '#scan', history: '#history', settings: '#settings' };
     var io = new IntersectionObserver(function (entries) {
@@ -925,7 +1165,6 @@
 
     $$('.reveal').forEach(function (el) { io.observe(el); });
 
-    // Also add reveal to section headings dynamically
     setTimeout(function () {
       $$('.feat-card, .settings-card').forEach(function (el, i) {
         if (!el.classList.contains('reveal')) {
@@ -951,7 +1190,6 @@
       });
     });
 
-    // Hero visual
     var visual = $('.hero-visual');
     if (visual) {
       visual.style.cssText = 'opacity:0;transform:translateY(28px) scale(.97);transition:opacity .75s cubic-bezier(.33,1,.68,1) .35s,transform .75s cubic-bezier(.33,1,.68,1) .35s';
@@ -959,6 +1197,5 @@
     }
   })();
 
-  console.log('%c🔲 Scanify%c v1.0.0 loaded', 'color:#5EEAD4;font-weight:800;font-size:15px', 'color:#94A3B8;font-size:12px');
-
-})();
+    console.log('%c🔲 Scanify%c v1.0', 'font-weight:700;font-size:14px', 'font-size:12px');
+  })();
