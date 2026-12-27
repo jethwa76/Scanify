@@ -1,10 +1,19 @@
 {
-  "name": "scanify-logo-qr-demo",
-  "version": "1.0.0",
+  "name": "scanify",
+  "version": "2.0.0",
+  "description": "Scanify – Free Online QR Code Generator & Scanner",
   "private": true,
+  "homepage": "https://jethwa76.github.io/Scanify/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jethwa76/Scanify.git"
+  },
+  "author": "Harsh Jethwa",
+  "license": "MIT",
   "scripts": {
     "test": "jest",
-    "test:playwright": "playwright test"
+    "test:playwright": "playwright test",
+    "verify": "node -e \"require('fs').existsSync('index.html') && require('fs').existsSync('app.js') && require('fs').existsSync('styles.css') && console.log('Static site files OK')\""
   },
   "devDependencies": {
     "jest": "^29.0.0",

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jethwa76.github.io/Scanify/sitemap.xml

@@ -1,847 +1,970 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="description" content="Scanify — Generate, scan & share QR codes instantly. Free PWA."/>
-  <title>Scanify — QR Code Generator & Scanner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="styles.css"/>
-  <!-- QR Code generation library -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- jsQR for scanning (works in all browsers) -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="5pkyNSXLYn3R0lk53gD73VgEg_zWnhv9UGFJp7NVdGQ" />
+
+  <title>Scanify – Free Online QR Code Generator &amp; Scanner</title>
+  <meta name="description" content="Generate, customize, download and scan QR codes online with Scanify. Create QR codes for URLs, Wi-Fi, contacts, text, email and more." />
+  <meta name="author" content="Harsh Jethwa" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0B1120" id="themeColorMeta" />
+  <link rel="canonical" href="https://jethwa76.github.io/Scanify/" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Scanify" />
+  <meta property="og:title" content="Scanify – Free Online QR Code Generator &amp; Scanner" />
+  <meta property="og:description" content="Generate, customize, download and scan QR codes online with Scanify. Create QR codes for URLs, Wi-Fi, contacts, text, email and more." />
+  <meta property="og:url" content="https://jethwa76.github.io/Scanify/" />
+  <meta property="og:image" content="https://jethwa76.github.io/Scanify/icons/og-image.jpg" />
+  <meta property="og:image:alt" content="Scanify QR Code Generator and Scanner interface preview" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Scanify – Free Online QR Code Generator &amp; Scanner" />
+  <meta name="twitter:description" content="Generate, customize, download and scan QR codes online with Scanify. Create QR codes for URLs, Wi-Fi, contacts, text, email and more." />
+  <meta name="twitter:image" content="https://jethwa76.github.io/Scanify/icons/og-image.jpg" />
+
+  <!-- Icons & PWA -->
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Structured Data (accurate, no fabricated ratings) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Scanify",
+      "alternateName": "Scanify – QR Code Generator & Scanner",
+      "url": "https://jethwa76.github.io/Scanify/",
+      "description": "Generate, customize, download and scan QR codes online with Scanify. Create QR codes for URLs, Wi-Fi, contacts, text, email and more.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. Camera scanning requires a browser supporting MediaDevices.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Harsh Jethwa",
+        "url": "https://github.com/jethwa76"
+      },
+      "codeRepository": "https://github.com/jethwa76/Scanify"
+    }
+  </script>
+
+  <!-- Libraries (preserved from existing architecture) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <script src="./app.js" defer></script>
 </head>
 <body>
+  <a href="#main" class="skip-link">Skip to main content</a>
 
-<!-- CURSOR GLOW -->
-<div id="cursorGlow" class="cursor-glow" aria-hidden="true"></div>
+  <!-- Live toast notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-<!-- TOAST CONTAINER -->
-<div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
-<!-- CONFETTI -->
-<div id="confettiWrap" class="confetti-wrap" aria-hidden="true"></div>
-
-<!-- ══════════════════════ HEADER ══════════════════════ -->
-<header id="siteHeader" class="header">
-  <div class="header-inner">
-    <a href="#home" class="logo" aria-label="Scanify home">
-      <svg class="logo-svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
-        <rect x="2" y="2" width="11" height="11" rx="2.5" fill="url(#lg1)"/>
-        <rect x="5" y="5" width="5" height="5" rx="1" fill="var(--bg)"/>
-        <rect x="19" y="2" width="11" height="11" rx="2.5" fill="url(#lg1)"/>
-        <rect x="22" y="5" width="5" height="5" rx="1" fill="var(--bg)"/>
-        <rect x="2" y="19" width="11" height="11" rx="2.5" fill="url(#lg1)"/>
-        <rect x="5" y="22" width="5" height="5" rx="1" fill="var(--bg)"/>
-        <rect x="19" y="19" width="5" height="5" rx="1" fill="url(#lg1)"/>
-        <rect x="26" y="19" width="5" height="5" rx="1" fill="url(#lg1)"/>
-        <rect x="19" y="26" width="5" height="5" rx="1" fill="url(#lg1)"/>
-        <rect x="26" y="26" width="5" height="5" rx="1" fill="url(#lg1)"/>
-        <defs>
-          <linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#5EEAD4"/>
-            <stop offset="1" stop-color="#7C3AED"/>
-          </linearGradient>
-        </defs>
-      </svg>
-      <span class="logo-text">Scanify</span>
-    </a>
-
-    <nav class="nav" aria-label="Main">
-      <a href="#home" class="nav-a active">Home</a>
-      <a href="#generate" class="nav-a">Generate</a>
-      <a href="#scan" class="nav-a">Scan</a>
-      <a href="#history" class="nav-a">History</a>
-      <a href="#settings" class="nav-a">Settings</a>
-    </nav>
-
-    <div class="header-right">
-      <button id="themeBtn" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
-        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-      <button id="installBtn" class="btn btn-ghost btn-sm" style="display:none">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Install
-      </button>
-      <button id="hamburger" class="hamburger" aria-label="Open menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</header>
-
-<!-- MOBILE DRAWER -->
-<div id="drawer" class="drawer">
-  <div id="drawerOverlay" class="drawer-overlay"></div>
-  <div class="drawer-panel">
-    <div class="drawer-head">
-      <span class="logo-text" style="background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Scanify</span>
-      <button id="drawerClose" class="icon-btn" aria-label="Close menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <nav class="drawer-nav">
-      <a href="#home" class="drawer-link active">Home</a>
-      <a href="#generate" class="drawer-link">Generate</a>
-      <a href="#scan" class="drawer-link">Scan</a>
-      <a href="#history" class="drawer-link">History</a>
-      <a href="#settings" class="drawer-link">Settings</a>
-    </nav>
-  </div>
-</div>
-
-<!-- ══════════════════════ HERO ══════════════════════ -->
-<section id="home" class="hero">
-  <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
-  <div class="hero-grid" aria-hidden="true"></div>
-  <div class="blob blob1" aria-hidden="true"></div>
-  <div class="blob blob2" aria-hidden="true"></div>
-
-  <div class="hero-inner wrap">
-    <div class="hero-content">
-      <div class="badge">
-        <span class="badge-dot"></span>
-        Free · Open Source · PWA-ready
-      </div>
-      <h1 class="hero-h1">
-        Create, Scan &<br>
-        <span class="grad-text">Share QR Codes</span><br>
-        Lightning Fast
-      </h1>
-      <p class="hero-p">Generate fully customizable QR codes, scan via camera or image upload, save your history — all in one installable app that works offline.</p>
-      <div class="hero-btns">
-        <a href="#generate" class="btn btn-primary btn-lg">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
-          Create QR
-        </a>
-        <a href="#scan" class="btn btn-ghost btn-lg">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="12" x2="23" y2="12"/><path d="M1 4a1 1 0 0 1 1-1h5M17 3h5a1 1 0 0 1 1 1v5M23 20a1 1 0 0 1-1 1h-5M7 21H2a1 1 0 0 1-1-1v-5"/></svg>
-          Scan Now
-        </a>
-      </div>
-      <div class="trust-row">
-        <span class="trust-item">✓ Works offline</span>
-        <span class="trust-item">✓ Installable PWA</span>
-        <span class="trust-item">✓ Private & secure</span>
-      </div>
-    </div>
-
-    <div class="hero-visual">
-      <div class="qr-card">
-        <div class="qr-card-bar">
-          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-          <span class="qr-card-label">Live Preview</span>
-          <span class="qr-live-badge"><span class="live-dot"></span>Live</span>
-        </div>
-        <div class="qr-card-body">
-          <div id="heroQR" class="hero-qr-container"></div>
-          <div class="scan-anim-overlay" aria-hidden="true">
-            <div class="scan-corners">
-              <span class="sc tl"></span><span class="sc tr"></span>
-              <span class="sc bl"></span><span class="sc br"></span>
-            </div>
-            <div class="scan-beam"></div>
-          </div>
-        </div>
-        <div class="qr-card-foot">
-          <input id="heroInput" class="hero-input" type="text" placeholder="Type anything to preview…" maxlength="200" aria-label="QR code content"/>
-          <button id="heroDownloadBtn" class="btn btn-primary btn-sm">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Save
-          </button>
-        </div>
-      </div>
-      <div class="float-chip chip-l">⚡ Generated in 8ms</div>
-      <div class="float-chip chip-r">📊 250K+ scanned</div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════ FEATURES ══════════════════════ -->
-<section id="features" class="section section-alt">
-  <div class="wrap">
-    <p class="section-label">Core features</p>
-    <h2 class="section-h2">Everything QR, in one app</h2>
-    <p class="section-sub">Three powerful tools. Zero friction.</p>
-    <div class="cards-3">
-      <article class="feat-card reveal">
-        <div class="feat-icon feat-icon-teal">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="7" y="7" width="4" height="4" rx="0.5"/><rect x="13" y="7" width="4" height="4" rx="0.5"/><rect x="7" y="13" width="4" height="4" rx="0.5"/><rect x="13" y="13" width="4" height="4" rx="0.5"/></svg>
-        </div>
-        <h3>Generate & Customize</h3>
-        <p>URL, text, email, phone, WiFi. Control colors, logo, size, error correction. Export PNG or SVG instantly.</p>
-        <div class="feat-tags"><span>URL</span><span>WiFi</span><span>vCard</span><span>SVG</span></div>
-        <a href="#generate" class="feat-link">Try Generator →</a>
-      </article>
-      <article class="feat-card reveal" style="--delay:.1s">
-        <div class="feat-icon feat-icon-cyan">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="12" x2="23" y2="12"/><path d="M1 4a1 1 0 0 1 1-1h5M17 3h5a1 1 0 0 1 1 1v5M23 20a1 1 0 0 1-1 1h-5M7 21H2a1 1 0 0 1-1-1v-5"/></svg>
-        </div>
-        <h3>Fast Camera Scan</h3>
-        <p>Scan from camera or upload an image. Instant decode with smart action cards — open links, copy, share.</p>
-        <div class="feat-tags"><span>Camera</span><span>Upload</span><span>Auto-action</span></div>
-        <a href="#scan" class="feat-link">Open Scanner →</a>
-      </article>
-      <article class="feat-card reveal" style="--delay:.2s">
-        <div class="feat-icon feat-icon-purple">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
-        </div>
-        <h3>Save & Manage</h3>
-        <p>Auto-saves every code you generate or scan. Search, filter, star favorites, export. 100% local, never uploaded.</p>
-        <div class="feat-tags"><span>Search</span><span>Favorites</span><span>Private</span></div>
-        <a href="#history" class="feat-link">View History →</a>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════ GENERATOR ══════════════════════ -->
-<section id="generate" class="section">
-  <div class="wrap">
-    <p class="section-label">Generator</p>
-    <h2 class="section-h2">Create your QR code</h2>
-    <p class="section-sub">No account needed. Instant download.</p>
-
-    <div class="gen-shell">
-      <!-- Tabs -->
-      <div class="type-tabs" role="tablist" aria-label="QR type">
-        <button class="type-tab active" role="tab" aria-selected="true" data-type="url">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          URL
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="text">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
-          Text
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="email">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          Email
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="wifi">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
-          WiFi
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="phone">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.41 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 1.27-6 6l1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          Phone
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="vcard">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h.01"/></svg>
-          vCard
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="event">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          Event
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="payment">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-          Payment
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="social">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-          Social
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="location">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          Location
-        </button>
-        <button class="type-tab" role="tab" aria-selected="false" data-type="sms">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          SMS
-        </button>
-      </div>
-
-      <div class="gen-body">
-        <div class="gen-form">
-          <!-- URL Panel -->
-          <div id="panel-url" class="panel active">
-            <div class="form-group">
-              <label class="form-label" for="gUrl">Website URL</label>
-              <div class="input-wrap">
-                <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                <input id="gUrl" type="url" class="form-input" placeholder="https://example.com"/>
-              </div>
-            </div>
-          </div>
-          <!-- Text Panel -->
-          <div id="panel-text" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gText">Plain Text</label>
-              <textarea id="gText" class="form-input form-textarea" placeholder="Enter any text…" rows="4" maxlength="1000"></textarea>
-            </div>
-          </div>
-          <!-- Email Panel -->
-          <div id="panel-email" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gEmailTo">To</label>
-              <input id="gEmailTo" type="email" class="form-input" placeholder="email@example.com"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gEmailSub">Subject</label>
-              <input id="gEmailSub" type="text" class="form-input" placeholder="Subject line…"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gEmailBody">Message</label>
-              <textarea id="gEmailBody" class="form-input form-textarea" rows="3" placeholder="Your message…"></textarea>
-            </div>
-          </div>
-          <!-- WiFi Panel -->
-          <div id="panel-wifi" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gWifiSSID">Network Name (SSID)</label>
-              <input id="gWifiSSID" type="text" class="form-input" placeholder="MyNetwork"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gWifiPass">Password</label>
-              <div class="input-wrap">
-                <input id="gWifiPass" type="password" class="form-input" placeholder="Network password"/>
-                <button id="togglePass" class="input-eye" type="button" aria-label="Toggle password visibility">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gWifiEnc">Security</label>
-              <select id="gWifiEnc" class="form-input form-select">
-                <option value="WPA">WPA/WPA2</option>
-                <option value="WEP">WEP</option>
-                <option value="">None</option>
-              </select>
-            </div>
-          </div>
-          <!-- Phone Panel -->
-          <div id="panel-phone" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gPhone">Phone Number</label>
-              <div class="input-wrap">
-                <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.41 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <input id="gPhone" type="tel" class="form-input" placeholder="+1 555 000 0000"/>
-              </div>
-            </div>
-          </div>
-
-          <!-- vCard Panel -->
-          <div id="panel-vcard" class="panel">
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="gVCardFirst">First Name</label>
-                <input id="gVCardFirst" type="text" class="form-input" placeholder="John"/>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="gVCardLast">Last Name</label>
-                <input id="gVCardLast" type="text" class="form-input" placeholder="Doe"/>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gVCardOrg">Organization / Company</label>
-              <input id="gVCardOrg" type="text" class="form-input" placeholder="Acme Inc."/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gVCardTitle">Job Title</label>
-              <input id="gVCardTitle" type="text" class="form-input" placeholder="CEO"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gVCardPhone">Phone</label>
-              <input id="gVCardPhone" type="tel" class="form-input" placeholder="+1 555 000 0000"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gVCardEmail">Email</label>
-              <input id="gVCardEmail" type="email" class="form-input" placeholder="john@example.com"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gVCardWebsite">Website</label>
-              <input id="gVCardWebsite" type="url" class="form-input" placeholder="https://example.com"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gVCardAddress">Address</label>
-              <input id="gVCardAddress" type="text" class="form-input" placeholder="123 Main St, City"/>
-            </div>
-          </div>
-
-          <!-- Event Panel -->
-          <div id="panel-event" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gEventTitle">Event Title</label>
-              <input id="gEventTitle" type="text" class="form-input" placeholder="Team Meeting"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gEventLocation">Location</label>
-              <input id="gEventLocation" type="text" class="form-input" placeholder="Conference Room A"/>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="gEventStart">Start Date & Time</label>
-                <input id="gEventStart" type="datetime-local" class="form-input"/>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="gEventEnd">End Date & Time</label>
-                <input id="gEventEnd" type="datetime-local" class="form-input"/>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gEventDesc">Description</label>
-              <textarea id="gEventDesc" class="form-input form-textarea" rows="3" placeholder="Event details..."></textarea>
-            </div>
-          </div>
-
-          <!-- Payment Panel -->
-          <div id="panel-payment" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gPayType">Payment Type</label>
-              <select id="gPayType" class="form-input form-select">
-                <option value="upi">UPI</option>
-                <option value="paypal">PayPal</option>
-                <option value="bitcoin">Bitcoin</option>
-              </select>
-            </div>
-            <div id="payUPI" class="pay-fields">
-              <div class="form-group">
-                <label class="form-label" for="gPayUPI">UPI ID</label>
-                <input id="gPayUPI" type="text" class="form-input" placeholder="name@upi"/>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="gPayAmount">Amount (Optional)</label>
-                <input id="gPayAmount" type="number" class="form-input" placeholder="100"/>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="gPayNote">Note (Optional)</label>
-                <input id="gPayNote" type="text" class="form-input" placeholder="Payment note"/>
-              </div>
-            </div>
-            <div id="payPayPal" class="pay-fields" style="display:none">
-              <div class="form-group">
-                <label class="form-label" for="gPayPalEmail">PayPal Email</label>
-                <input id="gPayPalEmail" type="email" class="form-input" placeholder="paypal@example.com"/>
-              </div>
-            </div>
-            <div id="payBitcoin" class="pay-fields" style="display:none">
-              <div class="form-group">
-                <label class="form-label" for="gBitcoinAddr">Bitcoin Address</label>
-                <input id="gBitcoinAddr" type="text" class="form-input" placeholder="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"/>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="gBitcoinAmount">Amount BTC (Optional)</label>
-                <input id="gBitcoinAmount" type="number" step="0.00000001" class="form-input" placeholder="0.01"/>
-              </div>
-            </div>
-          </div>
-
-          <!-- Social Panel -->
-          <div id="panel-social" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gSocialType">Platform</label>
-              <select id="gSocialType" class="form-input form-select">
-                <option value="instagram">Instagram</option>
-                <option value="linkedin">LinkedIn</option>
-                <option value="twitter">Twitter / X</option>
-                <option value="facebook">Facebook</option>
-                <option value="youtube">YouTube</option>
-                <option value="whatsapp">WhatsApp</option>
-                <option value="tiktok">TikTok</option>
-                <option value="snapchat">Snapchat</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gSocialUrl">Profile URL</label>
-              <input id="gSocialUrl" type="url" class="form-input" placeholder="https://instagram.com/username"/>
-            </div>
-          </div>
-
-          <!-- Location Panel -->
-          <div id="panel-location" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gLocLat">Latitude</label>
-              <input id="gLocLat" type="number" step="any" class="form-input" placeholder="40.7128"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gLocLng">Longitude</label>
-              <input id="gLocLng" type="number" step="any" class="form-input" placeholder="-74.0060"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gLocPlace">Place Name (Optional)</label>
-              <input id="gLocPlace" type="text" class="form-input" placeholder="Times Square, New York"/>
-            </div>
-          </div>
-
-          <!-- SMS Panel -->
-          <div id="panel-sms" class="panel">
-            <div class="form-group">
-              <label class="form-label" for="gSmsPhone">Phone Number</label>
-              <input id="gSmsPhone" type="tel" class="form-input" placeholder="+1 555 000 0000"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gSmsBody">Message</label>
-              <textarea id="gSmsBody" class="form-input form-textarea" rows="3" placeholder="Your message..."></textarea>
-            </div>
-          </div>
-
-          <!-- Customization -->
-          <div class="custom-section">
-            <h4 class="custom-title">Customize</h4>
-            <div class="custom-row">
-              <div class="custom-col">
-                <label class="form-label" for="gFgColor">Foreground</label>
-                <div class="color-row">
-                  <input id="gFgColor" type="color" class="color-input" value="#000000"/>
-                  <span id="gFgLabel" class="color-label">#000000</span>
-                </div>
-              </div>
-              <div class="custom-col">
-                <label class="form-label" for="gBgColor">Background</label>
-                <div class="color-row">
-                  <input id="gBgColor" type="color" class="color-input" value="#FFFFFF"/>
-                  <span id="gBgLabel" class="color-label">#FFFFFF</span>
-                </div>
-              </div>
-              <div class="custom-col custom-col-wide">
-                <label class="form-label" for="gSize">Size: <span id="gSizeLabel">256</span>px</label>
-                <input id="gSize" type="range" class="form-range" min="128" max="512" value="256" step="16"/>
-              </div>
-              <div class="custom-col">
-                <label class="form-label" for="gErrorLevel">Error Correction</label>
-                <select id="gErrorLevel" class="form-input form-select">
-                  <option value="L">Low (7%)</option>
-                  <option value="M" selected>Medium (15%)</option>
-                  <option value="Q">Quartile (25%)</option>
-                  <option value="H">High (30%)</option>
-                </select>
-              </div>
-            </div>
-            <div class="custom-row">
-              <div class="custom-col custom-col-wide">
-                <label class="form-label">Logo (Center Image)</label>
-                <div class="logo-upload-row">
-                  <label for="gLogoInput" class="logo-upload-btn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-                    <span id="gLogoName">Choose Logo</span>
-                  </label>
-                  <input id="gLogoInput" type="file" accept="image/*" style="display:none"/>
-                  <button id="gLogoRemove" class="btn btn-ghost btn-sm" style="display:none">Remove</button>
-                </div>
-              </div>
-              <div class="custom-col">
-                <label class="form-label" for="gLogoSize">Logo Size: <span id="gLogoSizeLabel">20</span>%</label>
-                <input id="gLogoSize" type="range" class="form-range" min="10" max="30" value="20" step="2"/>
-              </div>
-            </div>
-          </div>
-
-          <!-- Actions -->
-          <div class="gen-actions">
-            <button id="generateBtn" class="btn btn-primary">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
-              Generate QR
-            </button>
-            <button id="dlPNG" class="btn btn-ghost" disabled>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              PNG
-            </button>
-            <button id="dlSVG" class="btn btn-ghost" disabled>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              SVG
-            </button>
-          </div>
-        </div>
-
-        <!-- Preview -->
-        <div class="gen-preview">
-          <div class="preview-card">
-            <div id="genQR" class="gen-qr-area">
-              <div class="gen-placeholder">
-                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity=".25"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/></svg>
-                <p>Fill in the form<br>to generate your QR</p>
-              </div>
-            </div>
-            <div id="genMeta" class="gen-meta" style="display:none">
-              <span id="genMetaType" class="meta-tag">URL</span>
-              <span id="genMetaSize" class="meta-info">256×256</span>
-              <span id="genMetaChars" class="meta-info">0 chars</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════ SCANNER ══════════════════════ -->
-<section id="scan" class="section section-alt">
-  <div class="wrap">
-    <p class="section-label">Scanner</p>
-    <h2 class="section-h2">Scan a QR Code</h2>
-    <p class="section-sub">Camera or upload. Instant results. Fully private.</p>
-
-    <div class="scan-shell">
-      <div class="scan-left">
-        <!-- Idle State -->
-        <div id="scanIdle" class="scan-idle">
-          <div class="scan-icon-wrap">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="12" x2="23" y2="12"/><path d="M1 4a1 1 0 0 1 1-1h5M17 3h5a1 1 0 0 1 1 1v5M23 20a1 1 0 0 1-1 1h-5M7 21H2a1 1 0 0 1-1-1v-5"/></svg>
-          </div>
-          <h3>Ready to Scan</h3>
-          <p>Camera is only accessed when you press Start. Your video feed stays on-device — never uploaded.</p>
-          <div class="scan-idle-btns">
-            <button id="startScanBtn" class="btn btn-primary">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-              Start Camera
-            </button>
-            <label class="btn btn-ghost" for="uploadQRInput">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Upload Image
-            </label>
-            <input id="uploadQRInput" type="file" accept="image/*" style="display:none" aria-label="Upload QR image"/>
-          </div>
-        </div>
-
-        <!-- Camera State -->
-        <div id="scanActive" class="scan-active" style="display:none">
-          <div class="cam-wrap">
-            <video id="camVideo" class="cam-video" autoplay muted playsinline></video>
-            <canvas id="camCanvas" style="display:none"></canvas>
-          <div class="cam-overlay" aria-hidden="true">
-            <div class="scan-grid"></div>
-            <div class="cam-corners">
-              <span class="cc tl"></span><span class="cc tr"></span>
-              <span class="cc bl"></span><span class="cc br"></span>
-            </div>
-            <div class="cam-beam"></div>
-          </div>
-          <button id="stopScanBtn" class="btn btn-ghost" style="margin-top:12px">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-            Stop Camera
-          </button>
-        </div>
-      </div>
-
-      <!-- Result -->
-      <div id="scanResult" class="scan-result" style="display:none">
-        <div class="result-head">
-          <div class="result-check">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
-          </div>
-          <div>
-            <div class="result-label">QR Detected!</div>
-            <div id="resultTypeLabel" class="result-type">URL</div>
-          </div>
-        </div>
-        <div class="result-content">
-          <p id="resultText" class="result-text"></p>
-        </div>
-        <div class="result-actions">
-          <button id="resOpen" class="btn btn-primary btn-sm">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            Open
-          </button>
-          <button id="resCopy" class="btn btn-ghost btn-sm">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            Copy
-          </button>
-          <button id="resShare" class="btn btn-ghost btn-sm">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            Share
-          </button>
-          <button id="resSave" class="btn btn-ghost btn-sm">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13"/><polyline points="7 3 7 8 15 8"/></svg>
-            Save
-          </button>
-          <button id="resScanAgain" class="btn btn-ghost btn-sm">
-            ↩ Scan Again
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="privacy-note">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span><strong>Privacy:</strong> Camera is only requested when you tap Start Camera. Your video is processed entirely on-device using jsQR — nothing is sent to any server.</span>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════ HISTORY ══════════════════════ -->
-<section id="history" class="section">
-  <div class="wrap">
-    <p class="section-label">Your library</p>
-    <h2 class="section-h2">QR History</h2>
-    <p class="section-sub">Local, searchable, exportable. Yours forever.</p>
-
-    <div class="hist-toolbar">
-      <div class="hist-search-wrap">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="histSearch" type="search" class="hist-search" placeholder="Search QR codes…" aria-label="Search history"/>
-      </div>
-      <div class="filter-chips" role="group" aria-label="Filter">
-        <button class="chip active" data-filter="all">All</button>
-        <button class="chip" data-filter="generated">Generated</button>
-        <button class="chip" data-filter="scanned">Scanned</button>
-        <button class="chip" data-filter="starred">★ Starred</button>
-      </div>
-      <div class="view-toggle">
-        <button id="viewListBtn" class="view-btn active" aria-label="List view" aria-pressed="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/></svg>
-        </button>
-        <button id="viewGridBtn" class="view-btn" aria-label="Grid view" aria-pressed="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="histList" class="hist-list" role="list"></div>
-
-    <div id="histEmpty" class="hist-empty" style="display:none">
-      <div class="empty-art" aria-hidden="true">
-        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-          <rect x="8" y="8" width="28" height="28" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
-          <rect x="14" y="14" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
-          <rect x="44" y="8" width="28" height="28" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
-          <rect x="50" y="14" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
-          <rect x="8" y="44" width="28" height="28" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
-          <rect x="14" y="50" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
-          <circle cx="58" cy="58" r="14" fill="url(#eg)" opacity=".15"/>
-          <path d="M52 58l4 4 8-8" stroke="url(#eg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <defs><linearGradient id="eg" x1="44" y1="44" x2="72" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#5EEAD4"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+  <!-- ══════════════════════ HEADER ══════════════════════ -->
+  <header id="siteHeader" class="header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="Scanify home">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0F172A" />
+          <rect x="12" y="12" width="17" height="17" rx="4" fill="#14B8A6" />
+          <rect x="16.5" y="16.5" width="8" height="8" rx="1.8" fill="#0F172A" />
+          <rect x="35" y="12" width="17" height="17" rx="4" fill="#14B8A6" />
+          <rect x="39.5" y="16.5" width="8" height="8" rx="1.8" fill="#0F172A" />
+          <rect x="12" y="35" width="17" height="17" rx="4" fill="#14B8A6" />
+          <rect x="16.5" y="39.5" width="8" height="8" rx="1.8" fill="#0F172A" />
+          <rect x="35" y="35" width="7" height="7" rx="2" fill="#F8FAFC" />
+          <rect x="45" y="35" width="7" height="7" rx="2" fill="#14B8A6" />
+          <rect x="35" y="45" width="7" height="7" rx="2" fill="#14B8A6" />
+          <rect x="45" y="45" width="7" height="7" rx="2" fill="#F8FAFC" />
         </svg>
-      </div>
-      <h3>No QR codes yet</h3>
-      <p>Generate or scan a QR code and it'll appear here. Everything stays on your device — private and instant.</p>
-      <a href="#generate" class="btn btn-primary">Create your first QR</a>
-    </div>
-  </div>
-</section>
+        <span class="brand-name">Scanify</span>
+      </a>
 
-<!-- ══════════════════════ SETTINGS ══════════════════════ -->
-<section id="settings" class="section section-alt">
-  <div class="wrap">
-    <p class="section-label">Preferences</p>
-    <h2 class="section-h2">Settings</h2>
-    <p class="section-sub">Your app, your rules.</p>
-    <div class="settings-grid">
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#generate" class="nav-link active">Generator</a>
+        <a href="#scan" class="nav-link">Scanner</a>
+        <a href="#history" class="nav-link">History <span id="navHistoryCount" class="nav-badge" hidden>0</span></a>
+        <a href="#guide" class="nav-link">Guide</a>
+        <a href="#settings" class="nav-link">Settings</a>
+      </nav>
 
-      <div class="settings-card">
-        <h3 class="settings-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          Appearance
-        </h3>
-        <div class="setting-row">
-          <div><span class="setting-name">Dark Mode</span><span class="setting-desc">Switch interface theme</span></div>
-          <button id="settingsThemeToggle" class="toggle" role="switch" aria-checked="true" aria-label="Dark mode toggle"><span class="toggle-knob"></span></button>
-        </div>
-        <div class="setting-row">
-          <div><span class="setting-name">Reduce Motion</span><span class="setting-desc">Minimize animations</span></div>
-          <button id="reduceMotionToggle" class="toggle" role="switch" aria-checked="false" aria-label="Reduce motion"><span class="toggle-knob"></span></button>
-        </div>
-      </div>
-
-      <div class="settings-card">
-        <h3 class="settings-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          Install App
-        </h3>
-        <p class="settings-text">Install Scanify as a native app for offline access, faster startup and system integration.</p>
-        <ol class="install-steps">
-          <li>Tap the browser menu (···)</li>
-          <li>Select "Add to Home Screen" or "Install App"</li>
-          <li>Confirm — done!</li>
-        </ol>
-        <button id="settingsInstallBtn" class="btn btn-primary btn-sm" style="margin-top:12px">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Install Now
+      <div class="header-actions">
+        <button id="installBtn" class="btn btn-secondary btn-sm" type="button" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Install</span>
+        </button>
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch to light theme" title="Toggle theme">
+          <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="hamburger" class="icon-btn menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
       </div>
+    </div>
+  </header>
 
-      <div class="settings-card">
-        <h3 class="settings-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          Privacy
-        </h3>
-        <div class="setting-row">
-          <div><span class="setting-name">Save History</span><span class="setting-desc">Store QR codes locally on device</span></div>
-          <button id="saveHistoryToggle" class="toggle active" role="switch" aria-checked="true" aria-label="Save history"><span class="toggle-knob"></span></button>
-        </div>
-        <div class="setting-row setting-row-danger">
-          <div><span class="setting-name" style="color:var(--danger)">Clear History</span><span class="setting-desc">Delete all saved codes permanently</span></div>
-          <button id="clearHistoryBtn" class="btn btn-danger btn-sm">Clear</button>
-        </div>
+  <!-- Mobile Navigation Drawer -->
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div id="drawerOverlay" class="drawer-overlay"></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div class="drawer-head">
+        <span class="brand-name">Scanify</span>
+        <button id="drawerClose" class="icon-btn" type="button" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-
-      <div class="settings-card">
-        <h3 class="settings-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          About Scanify
-        </h3>
-        <div class="about-row"><span>Version</span><span class="mono">1.0.0</span></div>
-        <div class="about-row"><span>License</span><span>MIT Open Source</span></div>
-        <div class="about-row"><span>Storage</span><span id="storageDisplay" class="mono">0 KB</span></div>
-        <div class="about-links">
-          <a href="#" class="about-link">Docs</a>
-          <a href="#" class="about-link">GitHub</a>
-          <a href="#" class="about-link">Privacy</a>
-        </div>
+      <nav class="drawer-nav" aria-label="Mobile navigation">
+        <a href="#home" class="drawer-link">Overview</a>
+        <a href="#generate" class="drawer-link active">QR Generator</a>
+        <a href="#scan" class="drawer-link">QR Scanner</a>
+        <a href="#history" class="drawer-link">History &amp; Favorites</a>
+        <a href="#guide" class="drawer-link">How It Works</a>
+        <a href="#settings" class="drawer-link">Settings</a>
+      </nav>
+      <div class="drawer-foot">
+        <a href="https://github.com/jethwa76/Scanify" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-block">View on GitHub</a>
       </div>
-
     </div>
   </div>
-</section>
 
-<!-- ══════════════════════ FOOTER ══════════════════════ -->
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <a href="#home" class="logo">
-          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-            <rect x="2" y="2" width="11" height="11" rx="2.5" fill="url(#fg1)"/>
-            <rect x="5" y="5" width="5" height="5" rx="1" fill="var(--bg)"/>
-            <rect x="19" y="2" width="11" height="11" rx="2.5" fill="url(#fg1)"/>
-            <rect x="22" y="5" width="5" height="5" rx="1" fill="var(--bg)"/>
-            <rect x="2" y="19" width="11" height="11" rx="2.5" fill="url(#fg1)"/>
-            <rect x="5" y="22" width="5" height="5" rx="1" fill="var(--bg)"/>
-            <rect x="19" y="19" width="5" height="5" rx="1" fill="url(#fg1)"/>
-            <rect x="26" y="19" width="5" height="5" rx="1" fill="url(#fg1)"/>
-            <rect x="19" y="26" width="5" height="5" rx="1" fill="url(#fg1)"/>
-            <rect x="26" y="26" width="5" height="5" rx="1" fill="url(#fg1)"/>
-            <defs><linearGradient id="fg1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#5EEAD4"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
-          </svg>
-          <span class="logo-text">Scanify</span>
-        </a>
-        <p class="footer-tagline">The modern QR code platform.<br>Fast · Private · Installable.</p>
-        <p class="mono" style="font-size:11px;color:var(--muted);margin-top:8px">v1.0.0 · MIT · PWA-ready</p>
+  <main id="main">
+    <!-- ══════════════════════ HERO / OVERVIEW ══════════════════════ -->
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Free · Privacy-first · Open Source</div>
+          <h1 class="hero-title">QR codes built for speed, clarity, and privacy.</h1>
+          <p class="hero-lead">Create customizable QR codes for URLs, Wi-Fi, contacts, email, SMS, and locations. Export sharp PNG or true vector SVG files, scan with your camera or image upload, and keep your history stored locally on your device.</p>
+          <div class="hero-actions">
+            <a href="#generate" class="btn btn-primary btn-lg">Create QR Code</a>
+            <a href="#scan" class="btn btn-secondary btn-lg">Open Scanner</a>
+          </div>
+          <ul class="hero-points" aria-label="Key capabilities">
+            <li>11 QR formats</li>
+            <li>True vector SVG export</li>
+            <li>100% client-side processing</li>
+          </ul>
+        </div>
+
+        <div class="hero-preview-wrap">
+          <div class="quick-card">
+            <div class="quick-card-head">
+              <span class="quick-card-title">Quick Preview</span>
+              <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Client-side</span>
+            </div>
+            <div class="quick-card-body">
+              <div id="heroQR" class="quick-qr-box" aria-label="Interactive QR code preview"></div>
+            </div>
+            <div class="quick-card-foot">
+              <label for="heroInput" class="sr-only">Quick QR text or URL</label>
+              <input id="heroInput" class="input mono-input" type="text" value="https://jethwa76.github.io/Scanify/" placeholder="Enter a URL or text…" maxlength="220" />
+              <button id="heroDownloadBtn" class="btn btn-primary btn-sm" type="button" title="Download preview QR as PNG">PNG</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <nav class="footer-nav" aria-label="Footer">
-        <div class="footer-col">
-          <span class="footer-col-title">Product</span>
-          <a href="#generate">Generate</a>
-          <a href="#scan">Scanner</a>
-          <a href="#history">History</a>
-          <a href="#settings">Settings</a>
+
+      <!-- Real-time Workspace Activity Strip -->
+      <div class="container">
+        <div class="stats-strip" role="region" aria-label="Your local QR activity">
+          <div class="stat-item">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">Saved items</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="statGenerated">0</span>
+            <span class="stat-label">Generated</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="statScanned">0</span>
+            <span class="stat-label">Scanned</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="statFavorites">0</span>
+            <span class="stat-label">Favorites</span>
+          </div>
         </div>
-        <div class="footer-col">
-          <span class="footer-col-title">Resources</span>
-          <a href="#">Docs</a>
-          <a href="#">GitHub</a>
-          <a href="#">Changelog</a>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ QR GENERATOR ══════════════════════ -->
+    <section id="generate" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Generator</p>
+            <h2 class="section-title">Create a custom QR code</h2>
+            <p class="section-desc">Choose a content type, customize appearance, and export crisp PNG or vector SVG files.</p>
+          </div>
+          <div class="section-head-actions">
+            <label class="switch-inline" for="livePreviewToggle">
+              <input id="livePreviewToggle" type="checkbox" checked />
+              <span>Live preview</span>
+            </label>
+          </div>
         </div>
-        <div class="footer-col">
-          <span class="footer-col-title">Legal</span>
-          <a href="#">Privacy</a>
-          <a href="#">Terms</a>
-          <a href="#">Contact</a>
+
+        <div class="workspace-card">
+          <!-- Category filter row -->
+          <div class="category-bar" role="group" aria-label="Filter QR types by category">
+            <button type="button" class="cat-btn active" data-category="all">All types</button>
+            <button type="button" class="cat-btn" data-category="popular">Popular</button>
+            <button type="button" class="cat-btn" data-category="communication">Communication</button>
+            <button type="button" class="cat-btn" data-category="utility">Utility</button>
+          </div>
+
+          <!-- Type Tabs -->
+          <div class="type-tabs" role="tablist" aria-label="QR code format">
+            <button id="tab-url" class="type-tab active" type="button" role="tab" aria-selected="true" aria-controls="panel-url" data-type="url" data-cat="popular">URL</button>
+            <button id="tab-text" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-text" data-type="text" data-cat="popular">Text</button>
+            <button id="tab-wifi" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-wifi" data-type="wifi" data-cat="popular">Wi-Fi</button>
+            <button id="tab-vcard" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-vcard" data-type="vcard" data-cat="popular">Contact / vCard</button>
+            <button id="tab-email" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-email" data-type="email" data-cat="communication">Email</button>
+            <button id="tab-phone" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-phone" data-type="phone" data-cat="communication">Phone</button>
+            <button id="tab-sms" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-sms" data-type="sms" data-cat="communication">SMS</button>
+            <button id="tab-social" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-social" data-type="social" data-cat="communication">Social</button>
+            <button id="tab-location" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-location" data-type="location" data-cat="utility">Location</button>
+            <button id="tab-event" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-event" data-type="event" data-cat="utility">Event</button>
+            <button id="tab-payment" class="type-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-payment" data-type="payment" data-cat="utility">Payment</button>
+          </div>
+
+          <div class="gen-layout">
+            <!-- Left: Form & Customization -->
+            <div class="gen-form-col">
+              <div id="genError" class="inline-alert inline-alert-error" role="alert" hidden></div>
+
+              <!-- URL -->
+              <div id="panel-url" class="panel active" role="tabpanel" aria-labelledby="tab-url">
+                <div class="field">
+                  <label class="label" for="gUrl">Website URL <span class="req">*</span></label>
+                  <input id="gUrl" type="url" class="input" placeholder="https://example.com" autocomplete="url" />
+                  <span class="hint">Include https:// or enter a domain name and Scanify will add it automatically.</span>
+                </div>
+              </div>
+
+              <!-- Text -->
+              <div id="panel-text" class="panel" role="tabpanel" aria-labelledby="tab-text" hidden>
+                <div class="field">
+                  <div class="label-row">
+                    <label class="label" for="gText">Plain text <span class="req">*</span></label>
+                    <span id="gTextCount" class="hint mono">0 / 1000</span>
+                  </div>
+                  <textarea id="gText" class="input textarea" rows="4" maxlength="1000" placeholder="Enter notes, codes, instructions, or any plain text…"></textarea>
+                </div>
+              </div>
+
+              <!-- Wi-Fi -->
+              <div id="panel-wifi" class="panel" role="tabpanel" aria-labelledby="tab-wifi" hidden>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gWifiSSID">Network name (SSID) <span class="req">*</span></label>
+                    <input id="gWifiSSID" type="text" class="input" placeholder="Office-WiFi" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gWifiEnc">Security type</label>
+                    <select id="gWifiEnc" class="input select">
+                      <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                      <option value="WEP">WEP</option>
+                      <option value="nopass">None (Open network)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="gWifiPass">Password</label>
+                  <div class="input-with-btn">
+                    <input id="gWifiPass" type="password" class="input" placeholder="Network password" autocomplete="off" />
+                    <button id="togglePass" class="input-action-btn" type="button" aria-label="Show password">Show</button>
+                  </div>
+                </div>
+                <label class="checkbox-row" for="gWifiHidden">
+                  <input id="gWifiHidden" type="checkbox" />
+                  <span>Hidden network</span>
+                </label>
+              </div>
+
+              <!-- vCard -->
+              <div id="panel-vcard" class="panel" role="tabpanel" aria-labelledby="tab-vcard" hidden>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gVCardFirst">First name <span class="req">*</span></label>
+                    <input id="gVCardFirst" type="text" class="input" placeholder="Harsh" autocomplete="given-name" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gVCardLast">Last name</label>
+                    <input id="gVCardLast" type="text" class="input" placeholder="Jethwa" autocomplete="family-name" />
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gVCardOrg">Organization</label>
+                    <input id="gVCardOrg" type="text" class="input" placeholder="Company or team" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gVCardTitle">Job title</label>
+                    <input id="gVCardTitle" type="text" class="input" placeholder="Software Engineer" />
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gVCardPhone">Phone</label>
+                    <input id="gVCardPhone" type="tel" class="input" placeholder="+1 555 000 0000" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gVCardEmail">Email</label>
+                    <input id="gVCardEmail" type="email" class="input" placeholder="name@example.com" />
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gVCardWebsite">Website</label>
+                    <input id="gVCardWebsite" type="url" class="input" placeholder="https://example.com" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gVCardAddress">Address</label>
+                    <input id="gVCardAddress" type="text" class="input" placeholder="Street, City, Country" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div id="panel-email" class="panel" role="tabpanel" aria-labelledby="tab-email" hidden>
+                <div class="field">
+                  <label class="label" for="gEmailTo">Recipient email <span class="req">*</span></label>
+                  <input id="gEmailTo" type="email" class="input" placeholder="hello@example.com" />
+                </div>
+                <div class="field">
+                  <label class="label" for="gEmailSub">Subject</label>
+                  <input id="gEmailSub" type="text" class="input" placeholder="Email subject line" />
+                </div>
+                <div class="field">
+                  <label class="label" for="gEmailBody">Message</label>
+                  <textarea id="gEmailBody" class="input textarea" rows="3" placeholder="Optional pre-filled message…"></textarea>
+                </div>
+              </div>
+
+              <!-- Phone -->
+              <div id="panel-phone" class="panel" role="tabpanel" aria-labelledby="tab-phone" hidden>
+                <div class="field">
+                  <label class="label" for="gPhone">Phone number <span class="req">*</span></label>
+                  <input id="gPhone" type="tel" class="input" placeholder="+1 555 000 0000" autocomplete="tel" />
+                  <span class="hint">Include country code for international reliability (e.g. +91 or +1).</span>
+                </div>
+              </div>
+
+              <!-- SMS -->
+              <div id="panel-sms" class="panel" role="tabpanel" aria-labelledby="tab-sms" hidden>
+                <div class="field">
+                  <label class="label" for="gSmsPhone">Phone number <span class="req">*</span></label>
+                  <input id="gSmsPhone" type="tel" class="input" placeholder="+1 555 000 0000" />
+                </div>
+                <div class="field">
+                  <label class="label" for="gSmsBody">Message</label>
+                  <textarea id="gSmsBody" class="input textarea" rows="3" maxlength="400" placeholder="Optional SMS message body…"></textarea>
+                </div>
+              </div>
+
+              <!-- Social -->
+              <div id="panel-social" class="panel" role="tabpanel" aria-labelledby="tab-social" hidden>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gSocialType">Platform</label>
+                    <select id="gSocialType" class="input select">
+                      <option value="github">GitHub</option>
+                      <option value="linkedin">LinkedIn</option>
+                      <option value="instagram">Instagram</option>
+                      <option value="twitter">X / Twitter</option>
+                      <option value="youtube">YouTube</option>
+                      <option value="whatsapp">WhatsApp</option>
+                      <option value="facebook">Facebook</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gSocialUrl">Profile URL or handle <span class="req">*</span></label>
+                    <input id="gSocialUrl" type="text" class="input" placeholder="@username or https://…" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Location -->
+              <div id="panel-location" class="panel" role="tabpanel" aria-labelledby="tab-location" hidden>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gLocLat">Latitude <span class="req">*</span></label>
+                    <input id="gLocLat" type="number" step="any" min="-90" max="90" class="input" placeholder="28.6139" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gLocLng">Longitude <span class="req">*</span></label>
+                    <input id="gLocLng" type="number" step="any" min="-180" max="180" class="input" placeholder="77.2090" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="gLocPlace">Place label</label>
+                  <input id="gLocPlace" type="text" class="input" placeholder="Optional label (e.g. Office HQ)" />
+                </div>
+              </div>
+
+              <!-- Event -->
+              <div id="panel-event" class="panel" role="tabpanel" aria-labelledby="tab-event" hidden>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gEventTitle">Event title <span class="req">*</span></label>
+                    <input id="gEventTitle" type="text" class="input" placeholder="Product Launch" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gEventLocation">Location</label>
+                    <input id="gEventLocation" type="text" class="input" placeholder="Conference Hall A" />
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="label" for="gEventStart">Start</label>
+                    <input id="gEventStart" type="datetime-local" class="input" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gEventEnd">End</label>
+                    <input id="gEventEnd" type="datetime-local" class="input" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="gEventDesc">Description</label>
+                  <textarea id="gEventDesc" class="input textarea" rows="2" placeholder="Optional agenda or notes…"></textarea>
+                </div>
+              </div>
+
+              <!-- Payment -->
+              <div id="panel-payment" class="panel" role="tabpanel" aria-labelledby="tab-payment" hidden>
+                <div class="field">
+                  <label class="label" for="gPayType">Payment method</label>
+                  <select id="gPayType" class="input select">
+                    <option value="upi">UPI</option>
+                    <option value="paypal">PayPal.me</option>
+                    <option value="bitcoin">Bitcoin</option>
+                  </select>
+                </div>
+                <div id="payUPI" class="pay-group">
+                  <div class="field-grid">
+                    <div class="field">
+                      <label class="label" for="gPayUPI">UPI ID <span class="req">*</span></label>
+                      <input id="gPayUPI" type="text" class="input" placeholder="name@bank" />
+                    </div>
+                    <div class="field">
+                      <label class="label" for="gPayAmount">Amount (optional)</label>
+                      <input id="gPayAmount" type="number" step="0.01" min="0" class="input" placeholder="100.00" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gPayNote">Note (optional)</label>
+                    <input id="gPayNote" type="text" class="input" placeholder="Invoice #104" />
+                  </div>
+                </div>
+                <div id="payPayPal" class="pay-group" hidden>
+                  <div class="field">
+                    <label class="label" for="gPayPalHandle">PayPal.me username <span class="req">*</span></label>
+                    <input id="gPayPalHandle" type="text" class="input" placeholder="yourusername" />
+                  </div>
+                </div>
+                <div id="payBitcoin" class="pay-group" hidden>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label class="label" for="gBitcoinAddr">Bitcoin address <span class="req">*</span></label>
+                      <input id="gBitcoinAddr" type="text" class="input mono-input" placeholder="bc1q…" />
+                    </div>
+                    <div class="field">
+                      <label class="label" for="gBitcoinAmount">Amount BTC (optional)</label>
+                      <input id="gBitcoinAmount" type="number" step="0.00000001" min="0" class="input" placeholder="0.005" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Customization Controls -->
+              <div class="customize-box">
+                <div class="customize-head">
+                  <h3 class="sub-heading">Appearance &amp; export</h3>
+                  <div class="preset-row" role="group" aria-label="Color presets">
+                    <button type="button" class="preset-btn active" data-fg="#0F172A" data-bg="#FFFFFF" title="Classic Slate">
+                      <span class="preset-swatch" style="--sw-fg:#0F172A;--sw-bg:#FFFFFF"></span>Classic
+                    </button>
+                    <button type="button" class="preset-btn" data-fg="#0F766E" data-bg="#FFFFFF" title="Teal Brand">
+                      <span class="preset-swatch" style="--sw-fg:#0F766E;--sw-bg:#FFFFFF"></span>Teal
+                    </button>
+                    <button type="button" class="preset-btn" data-fg="#1E3A8A" data-bg="#F8FAFC" title="Ocean Blue">
+                      <span class="preset-swatch" style="--sw-fg:#1E3A8A;--sw-bg:#F8FAFC"></span>Ocean
+                    </button>
+                    <button type="button" class="preset-btn" data-fg="#14532D" data-bg="#F0FDF4" title="Forest">
+                      <span class="preset-swatch" style="--sw-fg:#14532D;--sw-bg:#F0FDF4"></span>Forest
+                    </button>
+                    <button type="button" class="preset-btn" data-fg="#FFFFFF" data-bg="#0F172A" title="Dark Mode Inverted">
+                      <span class="preset-swatch" style="--sw-fg:#FFFFFF;--sw-bg:#0F172A"></span>Inverted
+                    </button>
+                  </div>
+                </div>
+
+                <div class="controls-grid">
+                  <div class="field">
+                    <label class="label" for="gFgColor">Foreground</label>
+                    <div class="color-control">
+                      <input id="gFgColor" type="color" class="color-picker" value="#0F172A" aria-label="Foreground color picker" />
+                      <input id="gFgHex" type="text" class="hex-input mono-input" value="#0F172A" maxlength="7" aria-label="Foreground hex color" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gBgColor">Background</label>
+                    <div class="color-control">
+                      <input id="gBgColor" type="color" class="color-picker" value="#FFFFFF" aria-label="Background color picker" />
+                      <input id="gBgHex" type="text" class="hex-input mono-input" value="#FFFFFF" maxlength="7" aria-label="Background hex color" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="gErrorLevel">Error correction</label>
+                    <select id="gErrorLevel" class="input select">
+                      <option value="L">Low (7%)</option>
+                      <option value="M" selected>Medium (15%)</option>
+                      <option value="Q">Quartile (25%)</option>
+                      <option value="H">High (30%)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="contrastWarning" class="inline-alert inline-alert-warn" role="status" hidden>
+                  Low color contrast detected (<span id="contrastRatioText">1.0:1</span>). Some scanners may struggle to read this QR code.
+                </div>
+
+                <div class="controls-grid">
+                  <div class="field">
+                    <div class="label-row">
+                      <label class="label" for="gSize">Export size</label>
+                      <span class="hint mono"><span id="gSizeLabel">512</span> px</span>
+                    </div>
+                    <input id="gSize" type="range" class="range" min="128" max="1024" step="32" value="512" />
+                  </div>
+                  <div class="field">
+                    <div class="label-row">
+                      <label class="label" for="gMargin">Quiet zone</label>
+                      <span class="hint mono"><span id="gMarginLabel">2</span> modules</span>
+                    </div>
+                    <input id="gMargin" type="range" class="range" min="0" max="6" step="1" value="2" />
+                  </div>
+                </div>
+
+                <div class="controls-grid">
+                  <div class="field">
+                    <label class="label" for="gLogoInput">Center logo (optional)</label>
+                    <div class="logo-row">
+                      <label for="gLogoInput" class="btn btn-secondary btn-sm">
+                        <span id="gLogoName">Upload logo</span>
+                      </label>
+                      <input id="gLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only" />
+                      <button id="gLogoRemove" type="button" class="btn btn-ghost btn-sm" hidden>Remove</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="label-row">
+                      <label class="label" for="gLogoSize">Logo size</label>
+                      <span class="hint mono"><span id="gLogoSizeLabel">20</span>%</span>
+                    </div>
+                    <input id="gLogoSize" type="range" class="range" min="10" max="28" step="2" value="20" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="gen-actions">
+                <button id="generateBtn" type="button" class="btn btn-primary">Generate &amp; Save</button>
+                <button id="regenerateBtn" type="button" class="btn btn-secondary" title="Regenerate QR code">Regenerate</button>
+                <button id="clearGenBtn" type="button" class="btn btn-ghost">Clear</button>
+              </div>
+            </div>
+
+            <!-- Right: Sticky Live Preview -->
+            <div class="gen-preview-col">
+              <div class="preview-panel">
+                <div class="preview-stage" id="genQR" aria-live="polite">
+                  <div class="preview-empty">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 9V6a1 1 0 0 1 1-1h3"/><path d="M15 5h3a1 1 0 0 1 1 1v3"/><path d="M3 15v3a1 1 0 0 1 1 1h3"/><path d="M15 19h3a1 1 0 0 1 1-1v-3"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/></svg>
+                    <p>Enter content on the left to preview your QR code.</p>
+                  </div>
+                </div>
+
+                <div id="genMeta" class="preview-meta" hidden>
+                  <span id="genMetaType" class="badge-tag">URL</span>
+                  <span id="genMetaSize" class="hint mono">512×512</span>
+                  <span id="genMetaChars" class="hint mono">0 chars</span>
+                </div>
+
+                <div class="export-grid">
+                  <button id="dlPNG" type="button" class="btn btn-primary btn-sm" disabled>Download PNG</button>
+                  <button id="dlSVG" type="button" class="btn btn-secondary btn-sm" disabled>Download SVG</button>
+                  <button id="copyQRImg" type="button" class="btn btn-secondary btn-sm" disabled>Copy Image</button>
+                  <button id="copyQRText" type="button" class="btn btn-ghost btn-sm" disabled>Copy Payload</button>
+                </div>
+
+                <details id="payloadPreviewWrap" class="payload-details" hidden>
+                  <summary>Encoded QR content</summary>
+                  <pre id="payloadPreview" class="payload-code"></pre>
+                </details>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ QR SCANNER ══════════════════════ -->
+    <section id="scan" class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Scanner</p>
+            <h2 class="section-title">Scan a QR code</h2>
+            <p class="section-desc">Use your device camera or upload an image. Decoding runs locally in your browser via jsQR.</p>
+          </div>
+        </div>
+
+        <div class="scan-layout">
+          <div class="workspace-card scan-stage-card">
+            <!-- Idle / Upload Dropzone -->
+            <div id="scanIdle" class="scan-idle">
+              <div class="scan-dropzone" id="scanDropzone" tabindex="0" role="region" aria-label="Upload or drop QR code image">
+                <div class="scan-idle-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+                </div>
+                <h3>Start camera or drop an image</h3>
+                <p>Camera video is never uploaded or recorded. Drag and drop any PNG, JPG, or WebP containing a QR code.</p>
+                <div class="scan-buttons">
+                  <button id="startScanBtn" type="button" class="btn btn-primary">Start Camera</button>
+                  <label class="btn btn-secondary" for="uploadQRInput">Upload Image</label>
+                  <input id="uploadQRInput" type="file" accept="image/*" class="sr-only" />
+                </div>
+              </div>
+              <div id="scanError" class="inline-alert inline-alert-error" role="alert" hidden></div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="scanLoading" class="scan-loading" hidden role="status" aria-live="polite">
+              <div class="spinner" aria-hidden="true"></div>
+              <p id="scanLoadingText">Requesting camera permission…</p>
+            </div>
+
+            <!-- Active Camera View -->
+            <div id="scanActive" class="scan-active" hidden>
+              <div class="cam-frame">
+                <video id="camVideo" class="cam-video" autoplay muted playsinline></video>
+                <canvas id="camCanvas" hidden></canvas>
+                <div class="cam-reticle" aria-hidden="true">
+                  <span class="rc rc-tl"></span>
+                  <span class="rc rc-tr"></span>
+                  <span class="rc rc-bl"></span>
+                  <span class="rc rc-br"></span>
+                </div>
+                <span class="cam-status-pill" id="camStatusPill">Scanning…</span>
+              </div>
+              <div class="cam-controls">
+                <button id="switchCamBtn" type="button" class="btn btn-secondary btn-sm" hidden>Switch Camera</button>
+                <button id="stopScanBtn" type="button" class="btn btn-danger btn-sm">Stop Camera</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Decoded Result Card -->
+          <div class="workspace-card scan-result-card">
+            <div id="scanResultEmpty" class="result-empty">
+              <h3>No scan yet</h3>
+              <p>Point your camera at a QR code or upload an image. Decoded content and safe actions will appear here.</p>
+              <ul class="tips-list">
+                <li>Hold the QR code steady inside the frame</li>
+                <li>Ensure even lighting without strong glare</li>
+                <li>URLs always ask for confirmation before opening</li>
+              </ul>
+            </div>
+
+            <div id="scanResult" class="result-filled" hidden aria-live="polite">
+              <div class="result-head">
+                <span class="badge-tag badge-success">Decoded</span>
+                <span id="resultTypeLabel" class="badge-tag">URL</span>
+              </div>
+
+              <div id="resultSummary" class="result-summary" hidden></div>
+
+              <div class="field">
+                <label class="label" for="resultText">Raw content</label>
+                <textarea id="resultText" class="input mono-input textarea result-textarea" rows="4" readonly></textarea>
+              </div>
+
+              <div class="result-actions">
+                <button id="resOpen" type="button" class="btn btn-primary btn-sm" hidden>Open Link</button>
+                <button id="resCopy" type="button" class="btn btn-secondary btn-sm">Copy Content</button>
+                <button id="resShare" type="button" class="btn btn-secondary btn-sm" hidden>Share</button>
+                <button id="resUseInGen" type="button" class="btn btn-ghost btn-sm">Recreate QR</button>
+                <button id="resScanAgain" type="button" class="btn btn-ghost btn-sm">Clear Result</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ HISTORY & FAVORITES ══════════════════════ -->
+    <section id="history" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Library</p>
+            <h2 class="section-title">History &amp; favorites</h2>
+            <p class="section-desc">Search, filter, star, copy, and download your saved QR codes. Stored strictly in your browser.</p>
+          </div>
+          <div class="section-head-actions">
+            <button id="exportHistoryBtn" type="button" class="btn btn-secondary btn-sm">Export JSON</button>
+            <button id="clearHistoryToolbarBtn" type="button" class="btn btn-danger btn-sm">Clear All</button>
+          </div>
+        </div>
+
+        <div id="historyPausedBanner" class="inline-alert inline-alert-warn" hidden>
+          History saving is paused in Settings. New generated or scanned codes won't be recorded until you re-enable it.
+        </div>
+
+        <div class="history-toolbar">
+          <div class="search-field">
+            <label for="histSearch" class="sr-only">Search history</label>
+            <input id="histSearch" type="search" class="input" placeholder="Search content or format…" />
+          </div>
+          <div class="filter-group" role="group" aria-label="Filter history items">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="generated">Generated</button>
+            <button type="button" class="chip" data-filter="scanned">Scanned</button>
+            <button type="button" class="chip" data-filter="starred">Favorites</button>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Layout view">
+            <button id="viewListBtn" type="button" class="view-btn active" aria-pressed="true" aria-label="List view">List</button>
+            <button id="viewGridBtn" type="button" class="view-btn" aria-pressed="false" aria-label="Grid view">Grid</button>
+          </div>
+        </div>
+
+        <div id="histList" class="hist-list" role="list"></div>
+
+        <div id="histEmpty" class="empty-state" hidden>
+          <h3 id="histEmptyTitle">No saved QR codes yet</h3>
+          <p id="histEmptyDesc">Generate or scan a QR code and it will appear here automatically.</p>
+          <a href="#generate" class="btn btn-primary btn-sm">Create your first QR</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ ONBOARDING GUIDE ══════════════════════ -->
+    <section id="guide" class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Getting started</p>
+            <h2 class="section-title">How Scanify works</h2>
+            <p class="section-desc">Everything runs in your browser with no accounts, no uploads, and no tracking.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="info-card">
+            <span class="step-num">01</span>
+            <h3>Choose &amp; customize</h3>
+            <p>Pick from 11 QR formats including URL, Wi-Fi, vCard, Email, SMS, Location, and Payment. Apply color presets, adjust size, add a quiet zone, or upload a centered logo.</p>
+          </article>
+          <article class="info-card">
+            <span class="step-num">02</span>
+            <h3>Export cleanly</h3>
+            <p>Download high-resolution PNG files up to 1024×1024 px, true vector SVG markup for print and design tools, or copy the QR image directly to your clipboard.</p>
+          </article>
+          <article class="info-card">
+            <span class="step-num">03</span>
+            <h3>Scan &amp; organize</h3>
+            <p>Scan QR codes using your camera or by dropping an image file. External links require explicit confirmation before opening. Favorite and re-download items anytime from History.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ SETTINGS ══════════════════════ -->
+    <section id="settings" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Preferences</p>
+            <h2 class="section-title">Settings &amp; about</h2>
+            <p class="section-desc">Manage appearance, privacy, offline installation, and local data.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>Preferences</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Dark mode</div>
+                <div class="setting-desc">Switch between light and dark color themes.</div>
+              </div>
+              <button id="settingsThemeToggle" type="button" class="toggle" role="switch" aria-checked="true" aria-label="Toggle dark mode"><span class="toggle-knob"></span></button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Reduce motion</div>
+                <div class="setting-desc">Disable interface transitions and smooth scrolling.</div>
+              </div>
+              <button id="reduceMotionToggle" type="button" class="toggle" role="switch" aria-checked="false" aria-label="Toggle reduce motion"><span class="toggle-knob"></span></button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Save history locally</div>
+                <div class="setting-desc">Automatically store generated and scanned codes in localStorage.</div>
+              </div>
+              <button id="saveHistoryToggle" type="button" class="toggle" role="switch" aria-checked="true" aria-label="Toggle save history"><span class="toggle-knob"></span></button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Local data &amp; privacy</h3>
+            <p class="card-text">Scanify stores zero personal data on external servers. Your QR inputs, camera stream, uploaded images, and history remain entirely inside your browser.</p>
+            <div class="meta-kv">
+              <span>History storage used</span>
+              <span id="storageDisplay" class="mono">0 B</span>
+            </div>
+            <div class="settings-actions">
+              <button id="settingsExportBtn" type="button" class="btn btn-secondary btn-sm">Export JSON</button>
+              <button id="clearHistoryBtn" type="button" class="btn btn-danger btn-sm">Clear History</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Install as app</h3>
+            <p class="card-text">Install Scanify on desktop or mobile for quick launch and offline caching of the core interface.</p>
+            <ol class="simple-ol">
+              <li>Open your browser menu or address bar install icon.</li>
+              <li>Choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.</li>
+              <li>Launch Scanify like a standalone utility.</li>
+            </ol>
+            <button id="settingsInstallBtn" type="button" class="btn btn-primary btn-sm">Install App</button>
+          </div>
+
+          <div class="settings-card">
+            <h3>About Scanify</h3>
+            <div class="meta-kv"><span>Developer</span><span>Harsh Jethwa</span></div>
+            <div class="meta-kv"><span>Education</span><span>Parul University (B.Tech CE '28)</span></div>
+            <div class="meta-kv"><span>Version</span><span class="mono">2.0.0</span></div>
+            <div class="meta-kv"><span>License</span><span>MIT</span></div>
+            <div class="meta-kv"><span>Hosting</span><span>GitHub Pages</span></div>
+            <div class="card-links">
+              <a href="https://github.com/jethwa76/Scanify" target="_blank" rel="noopener noreferrer" class="text-link">GitHub</a>
+              <a href="https://jethwa76.github.io/portfolio/" target="_blank" rel="noopener noreferrer" class="text-link">Portfolio</a>
+              <a href="https://www.linkedin.com/in/harsh-jethwa/" target="_blank" rel="noopener noreferrer" class="text-link">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════════════════ FOOTER ══════════════════════ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#home" class="brand">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#0F172A" />
+            <rect x="12" y="12" width="17" height="17" rx="4" fill="#14B8A6" />
+            <rect x="16.5" y="16.5" width="8" height="8" rx="1.8" fill="#0F172A" />
+            <rect x="35" y="12" width="17" height="17" rx="4" fill="#14B8A6" />
+            <rect x="39.5" y="16.5" width="8" height="8" rx="1.8" fill="#0F172A" />
+            <rect x="12" y="35" width="17" height="17" rx="4" fill="#14B8A6" />
+            <rect x="16.5" y="39.5" width="8" height="8" rx="1.8" fill="#0F172A" />
+            <rect x="35" y="35" width="7" height="7" rx="2" fill="#F8FAFC" />
+            <rect x="45" y="35" width="7" height="7" rx="2" fill="#14B8A6" />
+            <rect x="35" y="45" width="7" height="7" rx="2" fill="#14B8A6" />
+            <rect x="45" y="45" width="7" height="7" rx="2" fill="#F8FAFC" />
+          </svg>
+          <span class="brand-name">Scanify</span>
+        </a>
+        <p>Free QR code generator and scanner built by Harsh Jethwa. Private, responsive, and client-side.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#generate">Generator</a>
+        <a href="#scan">Scanner</a>
+        <a href="#history">History</a>
+        <a href="#guide">Guide</a>
+        <a href="#settings">Settings</a>
+        <a href="https://github.com/jethwa76/Scanify" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </div>
-    <div class="footer-bottom">
-      <p>© 2025 Scanify. No trackers. No ads. No BS.</p>
-      <div class="footer-badges">
-        <span>PWA</span><span>Offline-first</span><span>MIT</span>
+    <div class="container footer-bottom">
+      <div class="footer-credit">
+        <p>© <span id="footerYear">2026</span> Scanify · MIT License</p>
+        <p>Developed with care by <strong>Harsh Jethwa</strong>.</p>
+      </div>
+      <div class="footer-social" aria-label="Developer profiles">
+        <a href="https://github.com/jethwa76" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://jethwa76.github.io/portfolio/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+        <a href="https://www.linkedin.com/in/harsh-jethwa/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════ MODALS ══════════════════════ -->
+  <!-- Confirm External URL Modal -->
+  <div id="confirmModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+    <div class="modal-backdrop" data-close-modal="confirmModal"></div>
+    <div class="modal-card modal-sm">
+      <h3 id="confirmModalTitle">Confirm action</h3>
+      <p id="confirmModalBody" class="card-text"></p>
+      <pre id="confirmModalUrl" class="payload-code" hidden></pre>
+      <div class="modal-actions">
+        <button id="confirmModalCancel" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="confirmModalProceed" type="button" class="btn btn-primary btn-sm">Continue</button>
       </div>
     </div>
   </div>
-</footer>
 
-<script src="app.js"></script>
+  <!-- History Preview Modal -->
+  <div id="previewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle" hidden>
+    <div class="modal-backdrop" data-close-modal="previewModal"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="previewModalType" class="badge-tag">URL</span>
+          <h3 id="previewModalTitle">Saved QR Code</h3>
+        </div>
+        <button id="previewModalClose" type="button" class="icon-btn" aria-label="Close preview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="previewModalQR" class="modal-qr-box"></div>
+      <pre id="previewModalContent" class="payload-code"></pre>
+      <p id="previewModalMeta" class="hint"></p>
+      <div class="modal-actions">
+        <button id="previewModalCopy" type="button" class="btn btn-secondary btn-sm">Copy Content</button>
+        <button id="previewModalPNG" type="button" class="btn btn-primary btn-sm">Download PNG</button>
+        <button id="previewModalSVG" type="button" class="btn btn-secondary btn-sm">Download SVG</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="padding:24px;text-align:center;font-family:sans-serif">
+      Scanify requires JavaScript to generate and scan QR codes locally in your browser.
+    </div>
+  </noscript>
 </body>
 </html>
